@@ -1115,6 +1115,18 @@
 .ltm-pill-ok { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: .58rem; font-weight: 700; background: rgba(45,212,191,0.16); color: #5eead4; border: 1px solid rgba(45,212,191,0.35); white-space: nowrap; }
 .ltm-pill-warn { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: .58rem; font-weight: 700; background: rgba(245,158,11,0.16); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); white-space: nowrap; }
 .ltm-pill-bad { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: .58rem; font-weight: 700; background: rgba(248,113,113,0.16); color: #fca5a5; border: 1px solid rgba(248,113,113,0.4); white-space: nowrap; }
+.ltm-card { background: rgba(15,23,42,0.58); border: 1px solid rgba(148,163,184,0.2); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.ltm-sec-stack { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+.ltm-sec-bar-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: .72rem; color: #e2e8f0; }
+.ltm-sec-bar-track { position: relative; height: 8px; background: rgba(148,163,184,0.16); border-radius: 999px; overflow: hidden; margin-top: 3px; grid-column: 1 / 2; }
+.ltm-sec-bar-fill { height: 100%; border-radius: 999px; }
+.ltm-sec-bar-tick { position: absolute; left: 83.33%; top: 0; bottom: 0; width: 2px; background: rgba(248,113,113,0.85); }
+.ltm-brake-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .64rem; font-weight: 600; background: rgba(127,29,29,0.35); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); margin: 3px 5px 0 0; }
+.ltm-brake-cnt { padding: 2px 8px; border-radius: 999px; font-size: .63rem; font-weight: 700; background: rgba(248,113,113,0.18); color: #fca5a5; border: 1px solid rgba(248,113,113,0.4); }
+.ltm-radar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(30,41,59,0.6); border: 1px solid rgba(148,163,184,0.22); margin-bottom: 12px; font-size: .69rem; color: #e2e8f0; }
+.ltm-mini-btn { background: rgba(30,41,59,0.8); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.26); border-radius: 6px; padding: 2px 8px; font-size: .62rem; font-weight: 600; cursor: pointer; }
+.ltm-mini-btn:hover { color: #fff; border-color: rgba(56,189,248,0.6); }
+.ltm-mini-btn.active { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #7dd3fc; }
 .ltm-pill-blue { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: .58rem; font-weight: 700; background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); white-space: nowrap; }
 
 
@@ -1391,6 +1403,7 @@
         <button class="rbtn" id="w_2024_2026" onclick="setWindow('2024_2026')">2024–26 (Choppy)</button>
         <button class="rbtn active" id="w_2020_2026" onclick="setWindow('2020_2026')">2020–26 (Full 6.75Y)</button>
       </div>
+      <div style="font-size:.66rem;color:#94a3b8;margin-top:5px;">Each window starts fresh at ₹100 with zero prior holdings—so a mid-window quarter keeps earlier winners and can differ from a fresh start on the same date.</div>
     </div>
 
     <div class="card" id="pinCompareCard" style="margin-bottom:12px;">
@@ -6164,6 +6177,11 @@ function _buildLiveGrowthSvg(history, key, acct, bm, curVal, bmCur) {
 
 var _ltSelectedIdx = { A: 'live', B: 'live' };
 var _ltBenchTab = { A: 'ready', B: 'ready' };
+var _ltQFilter = { A: '__latest__', B: '__latest__' };
+var _ltSkipFilter = { A: 'braked', B: 'braked' };
+var _ltShowRadar = { A: true, B: true };
+var _ltShowSlots = { A: true, B: true };
+var _ltShowAll20 = { A: false, B: false };
 var _freshSimCache = {};
 
 var _FRESH_ACCT_META = {
@@ -6171,17 +6189,19 @@ var _FRESH_ACCT_META = {
     startQ: '2025-12',
     freezeDate: '2026-01-01',
     label: 'Account A · 2026 Fresh-Start (Since 1 Jan 2026)',
-    badge: '2026 RULE SIMULATION · Fresh ₹1L',
-    capital: 100000,
-    subtitle: 'Brand-new ₹1,00,000 start on 1 Jan 2026 · Blueprint v5.4 quarterly rules · Live NSE overlay'
+    badge: '2026 RULE SIMULATION · Fresh ₹1Cr',
+    capital: 10000000,
+    capShort: '₹1,00,00,000',
+    subtitle: 'Fresh ₹1 Crore start on 1 Jan 2026 · Blueprint v5.4 quarterly rules · Live NSE overlay'
   },
   B: {
     startQ: '2026-12',
     freezeDate: '2026-12-23',
     label: 'Account B · True Live Forward (Since 23 Dec 2026)',
-    badge: 'LIVE FORWARD · Day 1 Active',
-    capital: 100000,
-    subtitle: 'Brand-new ₹1,00,000 start on 23 Dec 2026 · Exact Tab 1 v5.4 screener · Live NSE overlay'
+    badge: 'LIVE FORWARD · Fresh ₹1Cr',
+    capital: 10000000,
+    capShort: '₹1,00,00,000',
+    subtitle: 'Fresh ₹1 Crore start on 23 Dec 2026 · Exact Tab 1 v5.4 screener · Live NSE overlay'
   }
 };
 
@@ -6195,6 +6215,14 @@ function _getFreshAccountSim(key) {
     _freshSimCache[cacheKey] = runSimulation('2020_2026', [safeStart, qiEnd]);
   }
   return _freshSimCache[cacheKey];
+}
+
+function _classifySkipRule(r) {
+  const s = String(r || '').toLowerCase();
+  if (s.includes('brak')) return 'braked';
+  if (s.includes('cap') || s.includes('25%')) return 'cap';
+  if (s.includes('sleeve') || s.includes('full')) return 'full';
+  return 'other';
 }
 
 function _computeFreshAccount(key, d, viewMode) {
@@ -6215,7 +6243,6 @@ function _computeFreshAccount(key, d, viewMode) {
   const prevPrices = isLive ? ((d && d.prevPrices) || {}) : {};
   const bm = (d && d.benchmark) || {};
 
-  // Portfolio value at selected snapshot (in Rs scaled to fresh Rs 1,00,000)
   const snapPostVal = basePost > 0 ? cap * (Number(snap.post || 100) / basePost) : cap;
   const bmCurStatic = baseBm > 0 ? ((Number(snap.bench || 100) / baseBm) - 1) * 100 : 0;
   let bmRet = bmCurStatic;
@@ -6227,7 +6254,6 @@ function _computeFreshAccount(key, d, viewMode) {
     }
   }
 
-  // Open holdings at selected snapshot
   const hs = snap.holdings || [];
   const cashRs = Math.max(0, snapPostVal * (Number(snap.cashPct || 0) / 100));
   let totVal = cashRs, totPrevVal = cashRs;
@@ -6272,16 +6298,17 @@ function _computeFreshAccount(key, d, viewMode) {
   const dayRs = totVal - totPrevVal;
   const dayPct = totPrevVal > 0 ? ((totVal - totPrevVal) / totPrevVal * 100) : 0;
 
-  // Closed / Past holdings up to selected snapshot (realized exits from snapshots)
-  const scaleFactor = basePost > 0 ? (cap / basePost) : 1000;
+  const scaleFactor = basePost > 0 ? (cap / basePost) : 100000;
+  const openMap = {};
+  rows.forEach(r => { openMap[r.sym] = r; });
+
   const closedRows = [];
   for (let i = 1; i <= snapIdx; i++) {
     const s = snaps[i];
-    const exList = s.exits || [];
-    for (const ex of exList) {
+    for (const ex of (s.exits || [])) {
       const nowP = (isLive && prices[ex.sym] !== undefined && Number(prices[ex.sym]) > 0)
         ? Number(prices[ex.sym])
-        : Number(P.d[snap.qi][ex.si] ? P.d[snap.qi][ex.si][I_P] : ex.exitP) || Number(ex.exitP || 0);
+        : Number((P.d[snap.qi][ex.si] && P.d[snap.qi][ex.si][I_P]) || ex.exitP || 0);
       const sinceExitPct = ex.exitP > 0 ? ((nowP - Number(ex.exitP)) / Number(ex.exitP) * 100) : 0;
       const ledMatch = (sim.ledger || []).find(l => l.status !== 'open' && l.sym === ex.sym && l.sellD === ex.exitD && l.buyD === ex.buyD);
       const netRs = ledMatch ? Number(ledMatch.netRs || 0) * scaleFactor : null;
@@ -6297,28 +6324,36 @@ function _computeFreshAccount(key, d, viewMode) {
     }
   }
 
-  // Quarterly activity log rows (tabular, up to selected snapshot)
+  // Quarterly Activity Log with Sector, Return %, Fees/Tax Rs
   const qActRows = [];
+  const qKeys = [];
   for (let i = 0; i <= snapIdx; i++) {
     const s = snaps[i];
-    const qLabel = i === 0 ? `${s.date} (Launch)` : s.date;
+    const qKey = i === 0 ? `${s.date} Launch` : s.date;
+    qKeys.push(qKey);
+    const qCostRs = Number(s.qCost || 0) * scaleFactor;
+    const qTaxRs = Number(s.qTax || 0) * scaleFactor;
     (s.buys || []).forEach(b => {
-      qActRows.push({ q: qLabel, action: 'BUY', sym: b.sym, sleeve: b.sleeve || 'Core', reason: i === 0 ? 'Fresh launch pick' : 'Rebalance entry', price: Number(b.price || 0), wt: Number(b.wt || 0), feeTax: null });
+      const op = openMap[b.sym];
+      const retNow = op ? op.totPct : null;
+      const feeEst = (Number(b.wt || 0) / 100) * snapPostVal * 0.00125;
+      qActRows.push({ qKey, qIdx: i, action: 'BUY', sym: b.sym, sec: b.sec || (op ? op.sec : ''), sleeve: b.sleeve || 'Core', reason: i === 0 ? 'Fresh launch pick' : 'Rebalance entry', price: Number(b.price || 0), wt: Number(b.wt || 0), retPct: retNow, feeTaxRs: feeEst, qCostRs, qTaxRs });
     });
     (s.exits || []).forEach(ex => {
       const isStop = String(ex.reason || '').toLowerCase().includes('stop');
-      qActRows.push({ q: qLabel, action: isStop ? 'STOP EXIT' : 'EXIT', sym: ex.sym, sleeve: ex.sleeve || 'Core', reason: ex.reason || 'Rule exit', price: Number(ex.exitP || 0), wt: null, feeTax: null });
+      const ledMatch = (sim.ledger || []).find(l => l.status !== 'open' && l.sym === ex.sym && l.sellD === ex.exitD && l.buyD === ex.buyD);
+      const ft = ledMatch ? (Number(ledMatch.feesRs || 0) + Number(ledMatch.taxRs || 0)) * scaleFactor : null;
+      qActRows.push({ qKey, qIdx: i, action: isStop ? 'STOP EXIT' : 'EXIT', sym: ex.sym, sec: ex.sec || '', sleeve: ex.sleeve || 'Core', reason: ex.reason || 'Rule exit', price: Number(ex.exitP || 0), wt: null, retPct: Number(ex.retPct || 0), feeTaxRs: ft, qCostRs, qTaxRs });
     });
   }
 
-  // Skipped / Sector-Braked stocks tracker (from all qualifying candidates blocked up to selected snapshot)
+  // Skipped / Sector-Braked stocks tracker (with Score + category bucket)
   const skippedRows = [];
   const seenSkip = new Set();
   for (let i = 0; i <= snapIdx; i++) {
     const s = snaps[i];
     const br = s.blockReason || {};
-    const evArr = s.evResults || [];
-    for (const ev of evArr) {
+    for (const ev of (s.evResults || [])) {
       if (!ev.passCore && !ev.passHyper) continue;
       const reason = br[ev.si] || br[ev.sym];
       if (!reason) continue;
@@ -6333,7 +6368,9 @@ function _computeFreshAccount(key, d, viewMode) {
       const retSince = ((nowP - skipP) / skipP) * 100;
       skippedRows.push({
         sym: ev.sym, sec: ev.sec || '', sleeve: ev.passHyper && !ev.passCore ? 'Hypergrowth' : 'Core',
-        date: s.date, rule: String(reason), skipP, nowP, retSince
+        score: Number(ev.score || 0),
+        date: s.date, rule: String(reason), bucket: _classifySkipRule(reason),
+        skipP, nowP, retSince
       });
     }
   }
@@ -6342,7 +6379,7 @@ function _computeFreshAccount(key, d, viewMode) {
     key, label: meta.label, badge: meta.badge, freezeDate: meta.freezeDate,
     subtitle: meta.subtitle, startQ: meta.startQ,
     capital: cap, val: totVal, cashRs, cashPct: totVal > 0 ? (cashRs / totVal * 100) : 0,
-    totRetPct, dayRs, dayPct, bmRet, rows, closedRows, qActRows, skippedRows,
+    totRetPct, dayRs, dayPct, bmRet, rows, closedRows, qActRows, qKeys, skippedRows,
     snaps, snapIdx, isLive, snap,
     cumCostsRs: Number(snap.cumCosts || 0) * scaleFactor,
     cumTaxRs: Number(snap.cumTax || 0) * scaleFactor,
@@ -6368,9 +6405,10 @@ function _buildReplacementBenchFull(snap, heldSyms, secWtMap, livePrices, isLive
     const isFull = sWt >= 24.9;
     const lp = (isLive && livePrices && livePrices[c.sym] !== undefined && Number(livePrices[c.sym]) > 0)
       ? Number(livePrices[c.sym]) : Number((c.v && c.v[I_P]) || 0);
+    const headroom = Math.max(0, 25 - sWt);
     const item = {
       sym: c.sym, co: c.co || c.sym, sec: c.sec || '', sleeve: c.sleeve,
-      score: Number(c.score || 0), lp, sWt,
+      score: Number(c.score || 0), lp, sWt, headroom,
       status: isBraked ? `Sector Braked (${ev.braked[c.sec]}%)` : (isFull ? `Sector Full (${sWt.toFixed(1)}%/25%)` : 'Ready to Buy')
     };
     if (isBraked || isFull) blocked.push(item);
@@ -6383,6 +6421,8 @@ function openLiveAnalysisModal(k) {
   _ltOpenAcct = k;
   if (_ltSelectedIdx[k] === undefined) _ltSelectedIdx[k] = 'live';
   if (!_ltBenchTab[k]) _ltBenchTab[k] = 'ready';
+  if (!_ltQFilter[k]) _ltQFilter[k] = '__latest__';
+  if (!_ltSkipFilter[k]) _ltSkipFilter[k] = 'braked';
   renderLiveAnalysisModal();
   const ov = document.getElementById('ltModalOverlay');
   if (ov) ov.classList.add('open');
@@ -6395,17 +6435,13 @@ function closeLiveAnalysisModal() {
   document.body.style.overflow = '';
 }
 
-function setLtTimeTravel(mode) {
-  if (!_ltOpenAcct) return;
-  _ltSelectedIdx[_ltOpenAcct] = mode;
-  renderLiveAnalysisModal();
-}
-
-function setLtBenchTab(tab) {
-  if (!_ltOpenAcct) return;
-  _ltBenchTab[_ltOpenAcct] = tab;
-  renderLiveAnalysisModal();
-}
+function setLtTimeTravel(mode) { if (!_ltOpenAcct) return; _ltSelectedIdx[_ltOpenAcct] = mode; _ltQFilter[_ltOpenAcct] = '__latest__'; renderLiveAnalysisModal(); }
+function setLtBenchTab(tab) { if (!_ltOpenAcct) return; _ltBenchTab[_ltOpenAcct] = tab; renderLiveAnalysisModal(); }
+function setLtQFilter(qf) { if (!_ltOpenAcct) return; _ltQFilter[_ltOpenAcct] = qf; renderLiveAnalysisModal(); }
+function setLtSkipFilter(sf) { if (!_ltOpenAcct) return; _ltSkipFilter[_ltOpenAcct] = sf; renderLiveAnalysisModal(); }
+function toggleLtRadar() { if (!_ltOpenAcct) return; _ltShowRadar[_ltOpenAcct] = !_ltShowRadar[_ltOpenAcct]; renderLiveAnalysisModal(); }
+function toggleLtSlots() { if (!_ltOpenAcct) return; _ltShowSlots[_ltOpenAcct] = !_ltShowSlots[_ltOpenAcct]; renderLiveAnalysisModal(); }
+function toggleLtAll20() { if (!_ltOpenAcct) return; _ltShowAll20[_ltOpenAcct] = !_ltShowAll20[_ltOpenAcct]; renderLiveAnalysisModal(); }
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLiveAnalysisModal(); });
 
@@ -6413,8 +6449,9 @@ function renderLiveAnalysisModal() {
   const body = document.getElementById('ltModalBody');
   if (!body || !_liveFeed || !_ltOpenAcct) return;
   const d = _liveFeed;
-  const mode = (_ltSelectedIdx[_ltOpenAcct] !== undefined) ? _ltSelectedIdx[_ltOpenAcct] : 'live';
-  const m = _computeFreshAccount(_ltOpenAcct, d, mode);
+  const k = _ltOpenAcct;
+  const mode = (_ltSelectedIdx[k] !== undefined) ? _ltSelectedIdx[k] : 'live';
+  const m = _computeFreshAccount(k, d, mode);
   if (!m) return;
 
   const alpha = m.totRetPct - m.bmRet;
@@ -6426,34 +6463,65 @@ function renderLiveAnalysisModal() {
     ? 'background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.38);'
     : 'background:rgba(45,212,191,0.16);color:#5eead4;border:1px solid rgba(45,212,191,0.38);';
 
-  // Time-travel toggle bar
+  // Time-travel bar
   const ttBtns = m.snaps.map((s, idx) => {
     const isActive = (!m.isLive && m.snapIdx === idx);
     const lbl = idx === 0 ? `${s.date} (Start)` : s.date;
     return `<button class="ltm-tt-btn ${isActive ? 'active' : ''}" onclick="setLtTimeTravel(${idx})">${lbl}</button>`;
   }).join('') + `<button class="ltm-tt-btn ${m.isLive ? 'live-active' : ''}" onclick="setLtTimeTravel('live')">● Live Today</button>`;
 
-  // Sector allocation vs 25% cap + braked sectors
+  // Sector allocation (Tab 2 stacked card style!)
   const secWt = {};
   m.rows.forEach(r => { secWt[r.sec] = (secWt[r.sec] || 0) + r.liveWt; });
   const brakedMap = (m.snap && m.snap.braked) || {};
-  const secBars = Object.entries(secWt).sort((a, b) => b[1] - a[1]).map(([s, wt]) => {
+  const heldSecEntries = Object.entries(secWt).sort((a, b) => b[1] - a[1]);
+  const secStackHtml = heldSecEntries.map(([s, wt]) => {
     const pctW = Math.min(100, (wt / 30) * 100);
     const isDrift = wt > 25.05;
     const isBr = brakedMap[s] !== undefined;
     const col = isBr ? '#f87171' : (isDrift ? '#f59e0b' : '#38bdf8');
-    const tag = isBr ? ` <span style="color:#fca5a5;font-size:.58rem;">(Braked ${brakedMap[s]}%)</span>` : (isDrift ? ` <span style="color:#fde68a;font-size:.58rem;">(Drift)</span>` : '');
-    return `<div class="ltm-sec-row">
-      <div style="display:flex;justify-content:space-between;gap:4px;"><span>${s}${tag}</span><b>${wt.toFixed(1)}%</b></div>
-      <div class="ltm-sec-track"><div style="width:${pctW.toFixed(1)}%;height:100%;background:${col};"></div><div class="ltm-sec-cap" title="25% Sector Cap at purchase"></div></div>
+    const note = isBr ? ` <span style="color:#fca5a5;font-size:.6rem;">(Braked ${brakedMap[s]}%)</span>` : (isDrift ? ` <span style="color:#fde68a;font-size:.6rem;">(Market drift)</span>` : '');
+    return `<div>
+      <div class="ltm-sec-bar-row"><span>${s}${note}</span><b>${wt.toFixed(1)}%</b></div>
+      <div class="ltm-sec-bar-track"><div class="ltm-sec-bar-fill" style="width:${pctW.toFixed(1)}%;background:${col};"></div><div class="ltm-sec-bar-tick" title="25% purchase cap"></div></div>
     </div>`;
   }).join('');
-  const brakedList = Object.entries(brakedMap);
-  const brakedSummary = brakedList.length
-    ? `<div style="font-size:.66rem;color:#fca5a5;margin:-6px 0 12px;"><b>Sector Bleeding Brake Active (Avg 1Y Drawdown ≤ −20%):</b> ${brakedList.map(([s, v]) => `${s} (${v}%)`).join(' · ')}</div>`
-    : `<div style="font-size:.66rem;color:#5eead4;margin:-6px 0 12px;"><b>Sector Bleeding Brake:</b> No sectors currently braked.</div>`;
+  const brakedList = Object.entries(brakedMap).sort((a, b) => a[1] - b[1]);
+  const brakedPills = brakedList.length
+    ? brakedList.map(([s, v]) => `<span class="ltm-brake-pill">${s} (${v}%)</span>`).join('')
+    : `<span style="font-size:.66rem;color:#5eead4;">No sectors currently braked.</span>`;
 
-  // Auto-hide daily growth chart until >= 10 logged weekday closes
+  // All 20 sectors collapsible
+  const allSectors = Array.from(new Set(((m.snap && m.snap.evResults) || []).map(x => x.sec).filter(Boolean))).sort();
+  const unheldSectors = allSectors.filter(s => !secWt[s]);
+  const all20Html = _ltShowAll20[k]
+    ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 10px;margin-top:8px;font-size:.63rem;color:#cbd5e1;">
+        ${allSectors.map(s => {
+          const wt = secWt[s] || 0;
+          const br = brakedMap[s];
+          const st = wt > 0 ? `<span style="color:#5eead4;">Held ${wt.toFixed(1)}%</span>` : (br !== undefined ? `<span style="color:#fca5a5;">Braked (${br}%)</span>` : `<span style="color:#94a3b8;">Unheld (no top-rank pick)</span>`);
+          return `<div style="display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid rgba(148,163,184,0.08);"><span>${s}</span>${st}</div>`;
+        }).join('')}
+      </div>`
+    : '';
+
+  // Daily Action Radar Strip (toggleable)
+  const nearStop = m.rows.filter(r => r.ddPeak <= -15);
+  const ycList = m.rows.filter(r => !!r.yellowCard);
+  const driftSectors = heldSecEntries.filter(([, wt]) => wt > 25.05);
+  const radarItems = [];
+  if (nearStop.length) radarItems.push(`<span class="ltm-pill-bad">${nearStop.length} Near Stop (−15%+ DD): ${nearStop.map(r => r.sym).join(', ')}</span>`);
+  if (ycList.length) radarItems.push(`<span class="ltm-pill-warn">${ycList.length} Yellow Card: ${ycList.map(r => r.sym).join(', ')}</span>`);
+  if (driftSectors.length) radarItems.push(`<span class="ltm-pill-warn">Drift &gt;25% Cap: ${driftSectors.map(([s, wt]) => `${s} ${wt.toFixed(1)}%`).join(', ')}</span>`);
+  const radarBody = _ltShowRadar[k]
+    ? `<div class="ltm-radar">
+        <b style="color:#7dd3fc;">DAILY ACTION RADAR:</b>
+        ${radarItems.length ? radarItems.join('') : `<span class="ltm-pill-ok">All Clear · 0 stocks near stop or Yellow Card</span>`}
+        <button class="ltm-mini-btn" style="margin-left:auto;" onclick="toggleLtRadar()">Hide Alerts</button>
+      </div>`
+    : `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="ltm-mini-btn" onclick="toggleLtRadar()">Show Daily Action Radar (${radarItems.length})</button></div>`;
+
+  // Auto-hide growth chart until >= 10 daily closes
   const histLen = Array.isArray(d.history) ? d.history.length : 0;
   const bm = d.benchmark || {};
   const bmCur = Number(bm.estTriCurrent || bm.baseTriB || 1);
@@ -6461,7 +6529,7 @@ function renderLiveAnalysisModal() {
     ? _buildLiveGrowthSvg(d.history, m.key, { capital: m.capital, freezeDate: m.freezeDate, baseBmTri: m.key === 'A' ? bm.baseTriA : bm.baseTriB }, bm, m.val, bmCur)
     : '';
 
-  // Table 1: Current Holdings (tight laptop-width fit — zero clipping)
+  // Table 1: Current Holdings (NO Months-to-LTCG countdown)
   const hRows = m.rows.slice().sort((x, y) => y.liveWt - x.liveWt).map(r => {
     const sf = flags[r.sym] !== undefined ? ` <span title="Large 1D move (${flags[r.sym]}%) — verify split/bonus" style="color:#fde68a;">ⓘ</span>` : '';
     const capLim = Number(r.capLimit || 40);
@@ -6471,10 +6539,10 @@ function renderLiveAnalysisModal() {
       ? `<span class="ltm-pill-warn" title="${r.yellowReason || 'Yellow Card'}">YC</span>`
       : (r.ddPeak <= -15 ? `<span class="ltm-pill-bad">Near Stop</span>` : (ratio >= 85 ? `<span class="ltm-pill-warn">Near Cap</span>` : `<span class="ltm-pill-ok">Hold</span>`));
     return `<tr>
-      <td><div style="font-weight:700;color:#fff;white-space:nowrap;">${r.sym}${sf}</div><div style="font-size:.57rem;color:#94a3b8;">${r.why}</div></td>
+      <td><div style="font-weight:700;color:#fff;white-space:nowrap;">${r.sym}${sf}</div><div style="font-size:.56rem;color:#94a3b8;">${r.why}</div></td>
       <td><span class="ltm-pill-blue" style="${r.sleeve === 'Hypergrowth' ? 'background:rgba(167,139,250,0.16);color:#c4b5fd;border-color:rgba(167,139,250,0.4);' : ''}">${r.sleeve === 'Hypergrowth' ? 'Hyper' : 'Core'}</span></td>
-      <td style="font-size:.61rem;color:#cbd5e1;max-width:118px;">${r.sec}</td>
-      <td style="font-size:.61rem;white-space:nowrap;">${r.entryD}<div style="font-size:.56rem;color:#94a3b8;">${r.holdM}m</div></td>
+      <td style="font-size:.6rem;color:#cbd5e1;max-width:118px;">${r.sec}</td>
+      <td style="font-size:.6rem;white-space:nowrap;">${r.entryD}<div style="font-size:.56rem;color:#94a3b8;">${r.holdM}m</div></td>
       <td class="num">${r.initWt.toFixed(1)}%→<b>${r.liveWt.toFixed(1)}%</b></td>
       <td class="num">₹${r.peakP.toFixed(0)}<div style="font-size:.56rem;color:${r.ddPeak <= -15 ? '#fca5a5' : '#94a3b8'};">${r.ddPeak.toFixed(1)}%</div></td>
       <td class="num">₹${r.buyPx.toFixed(1)}</td>
@@ -6483,7 +6551,7 @@ function renderLiveAnalysisModal() {
       <td class="num" style="font-weight:700;color:${r.totPct >= 0 ? '#2dd4bf' : '#f87171'};">${r.totPct >= 0 ? '+' : ''}${r.totPct.toFixed(1)}%</td>
       <td class="num" style="color:${r.pnlRs >= 0 ? '#5eead4' : '#fca5a5'};">${r.pnlRs >= 0 ? '' : '−'}₹${Math.abs(Math.round(r.pnlRs)).toLocaleString('en-IN')}</td>
       <td class="num" style="font-size:.59rem;color:#cbd5e1;">${r.taxType.replace(' 12.5%', '').replace(' 20%', '')}<div style="font-size:.56rem;color:#fde68a;">₹${Math.round(r.estTax).toLocaleString('en-IN')}</div></td>
-      <td style="min-width:54px;">
+      <td style="min-width:52px;">
         <div style="font-size:.56rem;color:#94a3b8;text-align:right;">${r.liveWt.toFixed(0)}/${capLim}%</div>
         <div style="height:4px;background:rgba(148,163,184,0.2);border-radius:999px;overflow:hidden;"><div style="width:${ratio.toFixed(0)}%;height:100%;background:${barCol};"></div></div>
       </td>
@@ -6491,14 +6559,21 @@ function renderLiveAnalysisModal() {
     </tr>`;
   }).join('');
 
-  // Table 2: Past / Closed Holdings
+  // Table 2: Past / Closed Holdings (compact + 1-line summary)
+  let closedSummary = '';
+  if (m.closedRows.length > 0) {
+    const wins = m.closedRows.filter(c => c.retPct > 0).length;
+    const avgRet = m.closedRows.reduce((a, c) => a + c.retPct, 0) / m.closedRows.length;
+    const avgSince = m.closedRows.reduce((a, c) => a + c.sinceExitPct, 0) / m.closedRows.length;
+    closedSummary = `Win Rate: <b>${Math.round(wins / m.closedRows.length * 100)}% (${wins}/${m.closedRows.length})</b> · Avg Realized: <b style="color:${avgRet >= 0 ? '#5eead4' : '#fca5a5'};">${avgRet >= 0 ? '+' : ''}${avgRet.toFixed(1)}%</b> · Avg Since Exit: <b style="color:${avgSince <= 0 ? '#5eead4' : '#fde68a'};">${avgSince >= 0 ? '+' : ''}${avgSince.toFixed(1)}%</b>`;
+  }
   const closedHtml = m.closedRows.length === 0
-    ? `<div class="ltm-empty">No closed positions yet as of <b>${m.isLive ? 'Live Today' : m.snap.date}</b>. ${m.key === 'B' ? 'First scheduled rebalance: <b>' + (d.rebalanceDue ? _fmtShortDate(d.rebalanceDue) : '31 Mar 2027') + '</b>.' : 'Every stock exited in future quarters will appear here with realized P&L, tax paid, exact exit reason, and post-exit move.'}</div>`
-    : `<div class="ltm-tbl-wrap"><table class="ltm-tbl">
+    ? `<div class="ltm-empty">No closed positions yet as of <b>${m.isLive ? 'Live Today' : m.snap.date}</b>. ${m.key === 'B' ? 'First scheduled rebalance: <b>' + (d.rebalanceDue ? _fmtShortDate(d.rebalanceDue) : '31 Mar 2027') + '</b>.' : 'Exited stocks will appear here with realized P&L, tax paid, exact exit reason, and post-exit move.'}</div>`
+    : `<div class="ltm-tbl-wrap" style="max-height:240px;overflow-y:auto;margin-bottom:0;"><table class="ltm-tbl">
         <thead><tr>
           <th>Stock</th><th>Sleeve</th><th>Sector</th><th>Buy → Exit</th>
-          <th class="num">Buy ₹ → Exit ₹</th><th class="num">Realized %</th><th class="num">Net P&L ₹</th>
-          <th class="num">Tax Paid</th><th>Exact Exit Reason</th><th class="num">Now ₹ / Since Exit</th>
+          <th class="num">Buy ₹ → Exit ₹</th><th class="num">Realized %</th><th class="num">Net P&amp;L ₹</th>
+          <th class="num">Tax Paid</th><th>Exit Reason</th><th class="num">Now ₹ / Since Exit</th>
         </tr></thead>
         <tbody>${m.closedRows.map(c => {
           const whCol = c.sinceExitPct > 10 ? '#fde68a' : (c.sinceExitPct < 0 ? '#5eead4' : '#cbd5e1');
@@ -6506,70 +6581,108 @@ function renderLiveAnalysisModal() {
           return `<tr>
             <td style="font-weight:700;color:#fff;white-space:nowrap;">${c.sym}</td>
             <td><span class="ltm-pill-blue">${c.sleeve === 'Hypergrowth' ? 'Hyper' : 'Core'}</span></td>
-            <td style="font-size:.61rem;color:#cbd5e1;">${c.sec}</td>
-            <td style="white-space:nowrap;font-size:.61rem;">${c.buyD} → ${c.exitD}<div style="font-size:.56rem;color:#94a3b8;">${c.holdM}m held</div></td>
-            <td class="num">₹${c.buyP.toFixed(1)} → ₹${c.exitP.toFixed(1)}</td>
+            <td style="font-size:.6rem;color:#cbd5e1;">${c.sec}</td>
+            <td style="white-space:nowrap;font-size:.6rem;">${c.buyD}→${c.exitD} <span style="color:#94a3b8;">(${c.holdM}m)</span></td>
+            <td class="num">₹${c.buyP.toFixed(1)}→₹${c.exitP.toFixed(1)}</td>
             <td class="num" style="font-weight:700;color:${c.retPct >= 0 ? '#2dd4bf' : '#f87171'};">${c.retPct >= 0 ? '+' : ''}${c.retPct.toFixed(1)}%</td>
             <td class="num" style="color:${(c.netRs || 0) >= 0 ? '#5eead4' : '#fca5a5'};">${c.netRs === null ? '—' : ((c.netRs >= 0 ? '' : '−') + '₹' + Math.abs(Math.round(c.netRs)).toLocaleString('en-IN'))}</td>
-            <td class="num" style="font-size:.6rem;color:#fde68a;">${c.taxType} · ₹${Math.round(c.taxRs || 0).toLocaleString('en-IN')}</td>
-            <td style="font-size:.61rem;color:#cbd5e1;">${c.reason}</td>
-            <td class="num">₹${c.nowP.toFixed(1)}<div style="font-size:.56rem;color:${whCol};">${c.sinceExitPct >= 0 ? '+' : ''}${c.sinceExitPct.toFixed(1)}% · ${whTag}</div></td>
+            <td class="num" style="font-size:.59rem;color:#fde68a;">${c.taxType} · ₹${Math.round(c.taxRs || 0).toLocaleString('en-IN')}</td>
+            <td style="font-size:.6rem;color:#cbd5e1;">${c.reason}</td>
+            <td class="num">₹${c.nowP.toFixed(1)} <span style="font-size:.56rem;color:${whCol};">${c.sinceExitPct >= 0 ? '+' : ''}${c.sinceExitPct.toFixed(1)}% ${whTag}</span></td>
           </tr>`;
         }).join('')}</tbody>
       </table></div>`;
 
-  // Table 3: Quarterly Activity Log (clean tabular format)
-  const qActHtml = m.qActRows.length === 0
-    ? `<div class="ltm-empty">No rebalance activity logged yet.</div>`
-    : `<div class="ltm-tbl-wrap" style="max-height:260px;overflow-y:auto;"><table class="ltm-tbl">
-        <thead><tr><th>Quarter</th><th>Action</th><th>Stock</th><th>Sleeve</th><th>Reason</th><th class="num">Price ₹</th><th class="num">Wt %</th></tr></thead>
-        <tbody>${m.qActRows.slice().reverse().map(a => {
+  // Table 3: Quarterly Activity Log (Quarter filter pills, default latest quarter)
+  const latestQKey = m.qKeys[m.qKeys.length - 1] || 'ALL';
+  let qFilter = _ltQFilter[k];
+  if (qFilter === '__latest__' || (qFilter !== 'ALL' && !m.qKeys.includes(qFilter))) qFilter = latestQKey;
+  const qActFiltered = qFilter === 'ALL' ? m.qActRows.slice().reverse() : m.qActRows.filter(a => a.qKey === qFilter);
+  const qBuys = qActFiltered.filter(a => a.action === 'BUY').length;
+  const qExits = qActFiltered.filter(a => a.action === 'EXIT').length;
+  const qStops = qActFiltered.filter(a => a.action === 'STOP EXIT').length;
+  const qFeeTaxTot = qActFiltered.reduce((acc, a) => acc + (a.feeTaxRs || 0), 0);
+  const qFilterBtns = m.qKeys.slice().reverse().map(qk =>
+    `<button class="ltm-mini-btn ${qFilter === qk ? 'active' : ''}" onclick="setLtQFilter('${qk}')">${qk}</button>`
+  ).join('') + `<button class="ltm-mini-btn ${qFilter === 'ALL' ? 'active' : ''}" onclick="setLtQFilter('ALL')">All (${m.qActRows.length})</button>`;
+
+  const qActHtml = qActFiltered.length === 0
+    ? `<div class="ltm-empty">No rebalance activity logged for this filter yet.</div>`
+    : `<div class="ltm-tbl-wrap" style="max-height:240px;overflow-y:auto;margin-bottom:0;"><table class="ltm-tbl">
+        <thead><tr><th>Quarter</th><th>Action</th><th>Stock</th><th>Sector</th><th>Sleeve</th><th>Reason</th><th class="num">Price ₹</th><th class="num">Wt %</th><th class="num">Return %</th><th class="num">Fee / Tax ₹</th></tr></thead>
+        <tbody>${qActFiltered.map(a => {
           const pill = a.action === 'BUY' ? 'ltm-pill-ok' : (a.action === 'STOP EXIT' ? 'ltm-pill-bad' : 'ltm-pill-warn');
           return `<tr>
-            <td style="white-space:nowrap;color:#cbd5e1;">${a.q}</td>
+            <td style="white-space:nowrap;color:#cbd5e1;">${a.qKey}</td>
             <td><span class="${pill}">${a.action}</span></td>
             <td style="font-weight:700;color:#fff;">${a.sym}</td>
-            <td style="font-size:.61rem;color:#cbd5e1;">${a.sleeve === 'Hypergrowth' ? 'Hyper' : 'Core'}</td>
-            <td style="font-size:.61rem;color:#cbd5e1;">${a.reason}</td>
+            <td style="font-size:.6rem;color:#cbd5e1;">${a.sec}</td>
+            <td style="font-size:.6rem;color:#cbd5e1;">${a.sleeve === 'Hypergrowth' ? 'Hyper' : 'Core'}</td>
+            <td style="font-size:.6rem;color:#cbd5e1;">${a.reason}</td>
             <td class="num">₹${a.price.toFixed(1)}</td>
             <td class="num">${a.wt !== null ? a.wt.toFixed(1) + '%' : '—'}</td>
+            <td class="num" style="color:${a.retPct === null ? '#94a3b8' : (a.retPct >= 0 ? '#5eead4' : '#fca5a5')};">${a.retPct === null ? '—' : ((a.retPct >= 0 ? '+' : '') + a.retPct.toFixed(1) + '%')}</td>
+            <td class="num" style="color:#fde68a;">${a.feeTaxRs === null ? '—' : '₹' + Math.round(a.feeTaxRs).toLocaleString('en-IN')}</td>
           </tr>`;
         }).join('')}</tbody>
       </table></div>`;
 
-  // Table 4: Expanded Replacement Bench (Ready vs Blocked)
+  // Table 4: Replacement Bench (with Sector Headroom + toggleable Cash/Slots bar)
   const heldSet = new Set(m.rows.map(r => r.sym));
   const bench = _buildReplacementBenchFull(m.snap, heldSet, secWt, d.prices || {}, m.isLive);
-  const bTab = _ltBenchTab[m.key] || 'ready';
+  const bTab = _ltBenchTab[k] || 'ready';
   const bList = bTab === 'ready' ? bench.ready : bench.blocked;
+  const openCoreCount = m.rows.filter(r => r.sleeve !== 'Hypergrowth').length;
+  const openHyperCount = m.rows.filter(r => r.sleeve === 'Hypergrowth').length;
+  const freeCoreSlots = Math.max(0, 15 - openCoreCount);
+  const freeHyperSlots = Math.max(0, 3 - openHyperCount);
+  const slotsBarHtml = _ltShowSlots[k]
+    ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:.66rem;color:#cbd5e1;background:rgba(30,41,59,0.5);border:1px solid rgba(148,163,184,0.18);border-radius:8px;padding:6px 10px;margin-bottom:8px;">
+        <span><b>Cash Available:</b> <span style="color:#5eead4;">₹${Math.round(m.cashRs).toLocaleString('en-IN')}</span> (${m.cashPct.toFixed(1)}%)</span>
+        <span><b>Held:</b> ${openCoreCount} Core · ${openHyperCount} Hyper</span>
+        <span><b>Free Slots (target max):</b> ${freeCoreSlots} Core · ${freeHyperSlots} Hyper</span>
+        <button class="ltm-mini-btn" style="margin-left:auto;" onclick="toggleLtSlots()">Hide Slots</button>
+      </div>`
+    : `<div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button class="ltm-mini-btn" onclick="toggleLtSlots()">Show Cash &amp; Slots</button></div>`;
+
   const benchRowsHtml = bList.length === 0
-    ? `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:12px;">No qualifying stocks in this bucket right now.</td></tr>`
+    ? `<tr><td colspan="8" style="text-align:center;color:#94a3b8;padding:12px;">No qualifying stocks in this bucket right now.</td></tr>`
     : bList.map((b, idx) => `<tr>
         <td style="color:#94a3b8;">#${idx + 1}</td>
-        <td style="font-weight:700;color:#fff;">${b.sym} <span style="font-weight:400;color:#94a3b8;font-size:.58rem;">${b.co}</span></td>
+        <td style="font-weight:700;color:#fff;">${b.sym} <span style="font-weight:400;color:#94a3b8;font-size:.57rem;">${b.co}</span></td>
         <td><span class="ltm-pill-blue">${b.sleeve === 'Hypergrowth' ? 'Hyper' : 'Core'}</span></td>
-        <td style="font-size:.61rem;color:#cbd5e1;">${b.sec}</td>
+        <td style="font-size:.6rem;color:#cbd5e1;">${b.sec}</td>
+        <td class="num">${b.sWt.toFixed(1)}% / 25% <span style="font-size:.56rem;color:${b.headroom > 0 ? '#5eead4' : '#fca5a5'};">(${b.headroom.toFixed(1)}% left)</span></td>
         <td class="num">${b.score.toFixed(1)}</td>
         <td class="num">₹${b.lp.toFixed(1)}</td>
         <td><span class="${b.status === 'Ready to Buy' ? 'ltm-pill-ok' : 'ltm-pill-warn'}">${b.status}</span></td>
       </tr>`).join('');
 
-  // Table 5: Skipped / Sector-Braked Stock Return Tracker
+  // Table 5: Skipped / Sector-Braked Tracker (Score column + filter pills + unique stocks count)
+  const sf = _ltSkipFilter[k] || 'braked';
+  const brakedRows = m.skippedRows.filter(s => s.bucket === 'braked');
+  const capRows = m.skippedRows.filter(s => s.bucket === 'cap');
+  const fullRows = m.skippedRows.filter(s => s.bucket === 'full');
+  const activeSkipList = (sf === 'braked' ? brakedRows : (sf === 'cap' ? capRows : (sf === 'full' ? fullRows : m.skippedRows)))
+    .slice().sort((a, b) => b.score - a.score);
+  const uniqAll = new Set(m.skippedRows.map(s => s.sym)).size;
+  const uniqAct = new Set(activeSkipList.map(s => s.sym)).size;
   let skipSummary = '';
-  if (m.skippedRows.length > 0) {
-    const avgSkip = m.skippedRows.reduce((acc, s) => acc + s.retSince, 0) / m.skippedRows.length;
-    const helpedCount = m.skippedRows.filter(s => s.retSince < 0).length;
-    skipSummary = `Avg move since skipped: <b style="color:${avgSkip < 0 ? '#5eead4' : '#fde68a'};">${avgSkip >= 0 ? '+' : ''}${avgSkip.toFixed(1)}%</b> · Rule helped (fell after skip) on <b>${helpedCount}/${m.skippedRows.length}</b>`;
+  if (activeSkipList.length > 0) {
+    const avgSkip = activeSkipList.reduce((acc, s) => acc + s.retSince, 0) / activeSkipList.length;
+    const helped = activeSkipList.filter(s => s.retSince < 0).length;
+    skipSummary = `Avg move: <b style="color:${avgSkip < 0 ? '#5eead4' : '#fde68a'};">${avgSkip >= 0 ? '+' : ''}${avgSkip.toFixed(1)}%</b> · Helped (fell): <b>${helped}/${activeSkipList.length}</b>`;
   }
-  const skippedHtml = m.skippedRows.length === 0
-    ? `<div class="ltm-empty">No stocks skipped by sector brake or 25% cap yet as of <b>${m.isLive ? 'Live Today' : m.snap.date}</b>.${m.key === 'B' ? ' Future quarters will automatically log every skipped stock and track whether the rule helped or hurt.' : ''}</div>`
-    : `<div class="ltm-tbl-wrap" style="max-height:240px;overflow-y:auto;"><table class="ltm-tbl">
-        <thead><tr><th>Stock</th><th>Sector</th><th>Skipped At</th><th>Rule Blocked</th><th class="num">Skip ₹</th><th class="num">Now ₹</th><th class="num">Move Since</th><th>Verdict</th></tr></thead>
-        <tbody>${m.skippedRows.map(s => `<tr>
+  const skippedHtml = activeSkipList.length === 0
+    ? `<div class="ltm-empty">No stocks in this filter bucket as of <b>${m.isLive ? 'Live Today' : m.snap.date}</b>.${m.key === 'B' ? ' Future quarters will automatically log every skipped stock.' : ''}</div>`
+    : `<div class="ltm-tbl-wrap" style="max-height:240px;overflow-y:auto;margin-bottom:0;"><table class="ltm-tbl">
+        <thead><tr><th>Stock</th><th>Sector</th><th class="num">Score</th><th>Skipped At</th><th>Rule Blocked</th><th class="num">Skip ₹</th><th class="num">Now ₹</th><th class="num">Move Since</th><th>Verdict</th></tr></thead>
+        <tbody>${activeSkipList.map(s => `<tr>
           <td style="font-weight:700;color:#fff;">${s.sym}</td>
-          <td style="font-size:.61rem;color:#cbd5e1;">${s.sec}</td>
+          <td style="font-size:.6rem;color:#cbd5e1;">${s.sec}</td>
+          <td class="num" style="font-weight:700;color:#7dd3fc;">${s.score.toFixed(1)}</td>
           <td style="white-space:nowrap;">${s.date}</td>
-          <td style="font-size:.6rem;color:#fde68a;">${s.rule}</td>
+          <td style="font-size:.59rem;color:#fde68a;">${s.rule}</td>
           <td class="num">₹${s.skipP.toFixed(1)}</td>
           <td class="num">₹${s.nowP.toFixed(1)}</td>
           <td class="num" style="font-weight:700;color:${s.retSince >= 0 ? '#fde68a' : '#5eead4'};">${s.retSince >= 0 ? '+' : ''}${s.retSince.toFixed(1)}%</td>
@@ -6605,67 +6718,96 @@ function renderLiveAnalysisModal() {
       <div class="ltm-kpi"><div class="kl">Nifty 500 (Est. TRI)</div><div class="kv">${m.bmRet >= 0 ? '+' : ''}${m.bmRet.toFixed(2)}%</div><div class="ks">Same window</div></div>
       <div class="ltm-kpi"><div class="kl">Alpha vs TRI</div><div class="kv" style="color:${cAlpha};">${alpha >= 0 ? '+' : ''}${alpha.toFixed(2)}%</div><div class="ks">${m.rows.length} open · ${m.closedRows.length} closed</div></div>
       <div class="ltm-kpi"><div class="kl">Invested / Cash</div><div class="kv">${(100 - m.cashPct).toFixed(1)}%</div><div class="ks">Cash: ${m.cashPct.toFixed(1)}% (₹${Math.round(m.cashRs).toLocaleString('en-IN')})</div></div>
-      <div class="ltm-kpi"><div class="kl">Fees &amp; Tax Paid</div><div class="kv">₹${Math.round(m.cumCostsRs + m.cumTaxRs).toLocaleString('en-IN')}</div><div class="ks">Fees ₹${Math.round(m.cumCostsRs)} · Tax ₹${Math.round(m.cumTaxRs)}</div></div>
+      <div class="ltm-kpi"><div class="kl">Fees &amp; Tax Paid</div><div class="kv">₹${Math.round(m.cumCostsRs + m.cumTaxRs).toLocaleString('en-IN')}</div><div class="ks">Fees ₹${Math.round(m.cumCostsRs).toLocaleString('en-IN')} · Tax ₹${Math.round(m.cumTaxRs).toLocaleString('en-IN')}</div></div>
       <div class="ltm-kpi"><div class="kl">Next Rebalance</div><div class="kv" style="font-size:.9rem;">${d.rebalanceDue ? _fmtShortDate(d.rebalanceDue) : 'Next Qtr'}</div><div class="ks">${m.qLogs.length} qtr${m.qLogs.length === 1 ? '' : 's'} completed</div></div>
     </div>
 
+    ${radarBody}
     ${chartHtml}
 
-    <div class="ltm-sec-hdr">
-      <h3>Sector Allocation vs 25% Cap</h3>
-      <span>Red line = 25% purchase cap · Amber = normal drift above 25% · Red bar = Sector Bleeding Brake active</span>
-    </div>
-    <div class="ltm-sec-grid">${secBars}</div>
-    ${brakedSummary}
-
-    <div class="ltm-sec-hdr">
-      <h3>1. Current Holdings (${m.rows.length} Open Positions)</h3>
-      <span>All columns fitted · Action flags highlight Yellow Cards, near-stop (−15%+ DD), and near-cap stocks</span>
-    </div>
-    <div class="ltm-tbl-wrap">
-      <table class="ltm-tbl">
-        <thead><tr>
-          <th>Stock &amp; Why</th><th>Sleeve</th><th>Sector</th><th>Entry / Age</th>
-          <th class="num">Init→Cur Wt</th><th class="num">Peak / DD</th>
-          <th class="num">Buy ₹</th><th class="num">Latest ₹</th><th class="num">1D %</th>
-          <th class="num">Total %</th><th class="num">P&amp;L ₹</th><th class="num">Est. Tax</th>
-          <th style="text-align:right;">Cap</th><th>Action</th>
-        </tr></thead>
-        <tbody>${hRows}</tbody>
-      </table>
+    <div class="ltm-card">
+      <div class="ltm-sec-hdr" style="margin-top:0;">
+        <h3>Sector Allocation at <span style="color:#38bdf8;">${m.isLive ? 'Live Today' : m.snap.date}</span> (25% Cap)</h3>
+        <span>Red tick = 25% purchase cap · Amber = market drift</span>
+      </div>
+      <div class="ltm-sec-stack">${secStackHtml}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;margin-bottom:4px;">
+        <span style="font-size:.76rem;font-weight:700;color:#f8fafc;">Sector Bleeding Brake (Avg 1Y Drawdown ≤ −20%)</span>
+        <span class="ltm-brake-cnt">${brakedList.length} / 20 Braked</span>
+      </div>
+      <div>${brakedPills}</div>
+      <button class="ltm-mini-btn" style="margin-top:8px;" onclick="toggleLtAll20()">${_ltShowAll20[k] ? '▾' : '▸'} All 20 Sectors Status — Why Not Held? (${unheldSectors.length} unheld)</button>
+      ${all20Html}
     </div>
 
-    <div class="ltm-sec-hdr">
-      <h3>2. Past / Closed Holdings (${m.closedRows.length} Exited Positions)</h3>
-      <span>Includes exact exit reason, realized P&amp;L, tax paid, and post-exit move (whipsaw check)</span>
-    </div>
-    ${closedHtml}
-
-    <div class="ltm-sec-hdr">
-      <h3>3. Quarterly Activity Log (${m.qActRows.length} Events)</h3>
-      <span>Fresh launch entries, quarterly rebalances, and stop-loss exits</span>
-    </div>
-    ${qActHtml}
-
-    <div class="ltm-sec-hdr">
-      <h3>4. Next-Rebalance Replacement Bench</h3>
-      <div style="display:flex;gap:6px;">
-        <button class="ltm-tt-btn ${bTab === 'ready' ? 'live-active' : ''}" onclick="setLtBenchTab('ready')">Ready to Buy (${bench.totalReady})</button>
-        <button class="ltm-tt-btn ${bTab === 'blocked' ? 'active' : ''}" onclick="setLtBenchTab('blocked')">Blocked by Rule (${bench.totalBlocked})</button>
+    <div class="ltm-card">
+      <div class="ltm-sec-hdr" style="margin-top:0;">
+        <h3>1. Current Holdings (${m.rows.length} Open Positions)</h3>
+        <span>Action flags highlight Yellow Cards, near-stop (−15%+ DD), and near-cap stocks</span>
+      </div>
+      <div class="ltm-tbl-wrap" style="margin-bottom:0;">
+        <table class="ltm-tbl">
+          <thead><tr>
+            <th>Stock &amp; Why</th><th>Sleeve</th><th>Sector</th><th>Entry / Age</th>
+            <th class="num">Init→Cur Wt</th><th class="num">Peak / DD</th>
+            <th class="num">Buy ₹</th><th class="num">Latest ₹</th><th class="num">1D %</th>
+            <th class="num">Total %</th><th class="num">P&amp;L ₹</th><th class="num">Est. Tax</th>
+            <th style="text-align:right;">Cap</th><th>Action</th>
+          </tr></thead>
+          <tbody>${hRows}</tbody>
+        </table>
       </div>
     </div>
-    <div class="ltm-tbl-wrap">
-      <table class="ltm-tbl">
-        <thead><tr><th>Queue</th><th>Stock</th><th>Sleeve</th><th>Sector</th><th class="num">Score</th><th class="num">Price ₹</th><th>Status</th></tr></thead>
-        <tbody>${benchRowsHtml}</tbody>
-      </table>
+
+    <div class="ltm-card">
+      <div class="ltm-sec-hdr" style="margin-top:0;">
+        <h3>2. Past / Closed Holdings (${m.closedRows.length} Exited)</h3>
+        <span>${closedSummary || 'Realized P&L, tax paid, exit reason, and post-exit move'}</span>
+      </div>
+      ${closedHtml}
     </div>
 
-    <div class="ltm-sec-hdr">
-      <h3>5. Skipped / Sector-Braked Stock Return Tracker (${m.skippedRows.length})</h3>
-      <span>${skipSummary || 'Measures whether blocking a stock helped or cost upside'}</span>
+    <div class="ltm-card">
+      <div class="ltm-sec-hdr" style="margin-top:0;">
+        <h3>3. Quarterly Activity Log</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">${qFilterBtns}</div>
+      </div>
+      <div style="font-size:.65rem;color:#cbd5e1;margin-bottom:6px;">
+        Showing <b style="color:#fff;">${qFilter}</b> · <b>${qBuys}</b> Buys · <b>${qExits}</b> Exits · <b>${qStops}</b> Stops · Est. Fees &amp; Tax: <b style="color:#fde68a;">₹${Math.round(qFeeTaxTot).toLocaleString('en-IN')}</b>
+      </div>
+      ${qActHtml}
     </div>
-    ${skippedHtml}
+
+    <div class="ltm-card">
+      <div class="ltm-sec-hdr" style="margin-top:0;">
+        <h3>4. Next-Rebalance Replacement Bench</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="ltm-tt-btn ${bTab === 'ready' ? 'live-active' : ''}" onclick="setLtBenchTab('ready')">Ready to Buy (${bench.totalReady})</button>
+          <button class="ltm-tt-btn ${bTab === 'blocked' ? 'active' : ''}" onclick="setLtBenchTab('blocked')">Blocked by Rule (${bench.totalBlocked})</button>
+        </div>
+      </div>
+      ${slotsBarHtml}
+      <div class="ltm-tbl-wrap" style="max-height:240px;overflow-y:auto;margin-bottom:0;">
+        <table class="ltm-tbl">
+          <thead><tr><th>Queue</th><th>Stock</th><th>Sleeve</th><th>Sector</th><th class="num">Sector Headroom</th><th class="num">Score</th><th class="num">Price ₹</th><th>Status</th></tr></thead>
+          <tbody>${benchRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ltm-card">
+      <div class="ltm-sec-hdr" style="margin-top:0;">
+        <h3>5. Skipped / Sector-Braked Stock Return Tracker (${activeSkipList.length} events · ${uniqAct} unique of ${uniqAll} total)</h3>
+        <span>${skipSummary || 'Measures whether blocking a stock helped or cost upside'}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+        <button class="ltm-mini-btn ${sf === 'braked' ? 'active' : ''}" onclick="setLtSkipFilter('braked')">Sector Braked (${brakedRows.length})</button>
+        <button class="ltm-mini-btn ${sf === 'cap' ? 'active' : ''}" onclick="setLtSkipFilter('cap')">Sector Cap 25% (${capRows.length})</button>
+        <button class="ltm-mini-btn ${sf === 'full' ? 'active' : ''}" onclick="setLtSkipFilter('full')">Sleeve Full (${fullRows.length})</button>
+        <button class="ltm-mini-btn ${sf === 'all' ? 'active' : ''}" onclick="setLtSkipFilter('all')">All (${m.skippedRows.length})</button>
+      </div>
+      ${skippedHtml}
+    </div>
   `;
 }
 
@@ -6721,10 +6863,10 @@ function renderLiveTrack() {
     const tagCol = m.key === 'A' ? '#7dd3fc' : '#5eead4';
     return `<div style="background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.22);border-radius:10px;padding:10px 12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-        <span style="font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:999px;background:${tagBg};color:${tagCol};">Account ${m.key} · ${_fmtShortDate(m.freezeDate)}</span>
+        <span style="font-size:.64rem;font-weight:700;padding:2px 8px;border-radius:999px;background:${tagBg};color:${tagCol};">${m.badge}</span>
         <span style="font-size:.64rem;color:#94a3b8;">${m.rows.length} stocks · ${m.cashPct.toFixed(1)}% cash</span>
       </div>
-      <div style="font-size:.74rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;">${m.label}</div>
+      <div style="font-size:.74rem;font-weight:700;color:#e2e8f0;margin-bottom:2px;">${m.label}</div><div style="font-size:.62rem;color:#94a3b8;margin-bottom:6px;">Fresh ₹1 Crore start from ${_fmtShortDate(m.freezeDate)} — does not carry over older 2020–2026 holdings.</div>
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <div>
           <span style="font-size:1.25rem;font-weight:800;color:${cTot};">${_fmtPctSigned(m.totRetPct)}</span>
@@ -6747,14 +6889,15 @@ function renderLiveTrack() {
 
 function toggleLiveTrackDetail(k) { openLiveAnalysisModal(k); }
 
-function exportLiveTrackCSV() {
+function exportLiveTrackCSV(acctKey) {
   if (!_liveFeed || !_liveFeed.history) return;
+  const k = acctKey || 'ALL';
   const lines = ['Date,Account A Value (INR),Account B Value (INR),Nifty 500 est TRI'];
   _liveFeed.history.forEach(r => lines.push(`${r.date},${r.acctAVal},${r.acctBVal},${r.bmTri}`));
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'nifty500_live_track_record.csv';
+  a.download = k === 'A' ? 'nifty500_AccountA_Fresh2026_1Cr.csv' : (k === 'B' ? 'nifty500_AccountB_LiveForward_1Cr.csv' : 'nifty500_live_track_record.csv');
   a.click();
 }
 
@@ -6776,7 +6919,7 @@ function exportLiveTrackCSV() {
 
 </script>
 
-<div id="ltModalOverlay" onclick="if(event.target===this) closeLiveAnalysisModal();">
+<div id="ltModalOverlay">
   <div id="ltModalCard">
     <div id="ltModalBody"></div>
   </div>
