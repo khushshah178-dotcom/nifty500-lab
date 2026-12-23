@@ -2,8 +2,13 @@ name: Daily Price Update
 
 on:
   schedule:
+    # Mon-Fri at 10:55 UTC (4:25 PM IST, after NSE close settles)
     - cron: '55 10 * * 1-5'
   workflow_dispatch:
+
+concurrency:
+  group: price-update
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -34,6 +39,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No price changes to commit."
           else
-            git commit -m "Daily live NSE close update"
+            git commit -m "chore: daily live NSE close update"
             git push
           fi
