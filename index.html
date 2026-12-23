@@ -2997,10 +2997,11 @@ function renderLiveTable() {
     else if (blkWhy) { badge = '<span class="badge b-skipped">Passed · Skipped</span>'; reason = blkWhy; rcls = 'reason-warn'; }
     else if (r.passCore || r.passHyper) { badge = r.passCore?'<span class="badge b-core">Core Pass</span>':'<span class="badge b-hyper">Hyper Pass</span>'; reason = globalMode==='core_only' && r.passHyper ? 'Hypergrowth skipped (Core Only)' : 'Passed screener'; rcls = 'reason-ok'; }
     const _isL = leaderBoostOn && r.isLeader && r.score !== null;
-    const _lp = (_liveFeed && _liveFeed.prices && _liveFeed.prices[r.sym] !== undefined) ? Number(_liveFeed.prices[r.sym]) : null;
-    const _ld = (_liveFeed && _liveFeed.dayChgPct && _liveFeed.dayChgPct[r.sym] !== undefined) ? Number(_liveFeed.dayChgPct[r.sym]) : null;
+    const _lf = (typeof _liveFeed !== 'undefined' && _liveFeed) ? _liveFeed : null;
+    const _lp = (_lf && _lf.prices && _lf.prices[r.sym] !== undefined) ? Number(_lf.prices[r.sym]) : null;
+    const _ld = (_lf && _lf.dayChgPct && _lf.dayChgPct[r.sym] !== undefined) ? Number(_lf.dayChgPct[r.sym]) : null;
     const _dispP = _lp !== null ? _lp : r.v[I_P];
-    const _pCell = _dispP !== null ? (_lp !== null ? `<span title="Live NSE price (${_liveFeed.lastUpdatedDate || ''})" style="color:#e2e8f0;font-weight:600;">₹${fmt(_dispP,1)}</span>` : '₹'+fmt(_dispP,1)) : '—';
+    const _pCell = _dispP !== null ? (_lp !== null ? `<span title="Live NSE price (${_lf.lastUpdatedDate || ''})" style="color:#e2e8f0;font-weight:600;">₹${fmt(_dispP,1)}</span>` : '₹'+fmt(_dispP,1)) : '—';
     const _dCell = _ld !== null ? `<span style="color:${_ld>=0?'#5eead4':'#fca5a5'};font-weight:600;">${_ld>=0?'+':''}${_ld.toFixed(2)}%</span>` : '<span style="color:var(--muted);">—</span>';
     return `<tr><td><strong class="${_isL?'sym-ldr':''}">${r.sym}</strong>${ldrTag(r.isLeader, r.score!==null)}<div style="font-size:.68rem;color:var(--muted);">${r.co.slice(0,24)}</div>${renderNotes(r.notes)}</td><td>${badge}</td><td class="reason-txt ${rcls}">${reason}</td><td class="num" style="color:var(--muted);">${r.rank||'—'}</td><td class="num"><strong class="${_isL?'sym-ldr':''}">${r.score!==null?fmt(r.score,1):'—'}</strong></td><td class="num">${_pCell}</td><td class="num">${_dCell}</td><td class="num">${fmtPct(r.v[I_REV],1)}</td><td class="num">${fmtPct(r.v[I_EPS],1)}</td><td class="num">${fmtPct(r.v[I_PX],1)}</td><td class="num">${fmtPct(r.v[I_ROE],1)}</td><td class="num">${r.v[I_PE]!==null?fmt(r.v[I_PE],1)+'x':'—'}</td><td class="num">${r.v[I_PEG]!==null?fmt(r.v[I_PEG],2)+'x':'—'}</td></tr>`;
   }).join('') : `<tr><td colspan="13" style="color:var(--muted);padding:10px;">No matching stocks.</td></tr>`;
@@ -5985,8 +5986,8 @@ openView('gallery');
 
 
 // --- LIVE DAILY STRATEGY TRACK RECORD (GitHub Pages live_prices.json) ---
-let _liveFeed = null;
-let _ltOpenAcct = null;
+var _liveFeed = null;
+var _ltOpenAcct = null;
 
 function _fmtRs(v) {
   if (!isFinite(v)) return '—';
