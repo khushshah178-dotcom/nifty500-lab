@@ -147,14 +147,47 @@ def main():
         bm["dayChgPct"] = round(bm_chg * 100.0, 2)
         data["benchmark"] = bm
 
+    now_dt = datetime.now(IST)
+    now_date = now_dt.strftime("%Y-%m-%d")
+    now_ist = now_dt.strftime("%Y-%m-%d %H:%M IST")
+    is_after_close = (now_dt.hour > 15) or (now_dt.hour == 15 and now_dt.minute >= 45)
+    is_weekend = now_dt.weekday() >= 5
+    market_status = "Official Close" if (is_after_close or is_weekend or latest_date < now_date) else "Intraday"
+
+    # One-time Account B close-anchor reset so Day 1 begins cleanly at Rs. 1,00,000 (0.00%)
+    acct_b = data["accountB"]
+    if acct_b.get("needsCloseReset", False) and (is_after_close or is_weekend or latest_date > "2026-12-23") and len(fetched) >= 400:
+        cap_b = float(acct_b.get("capital", 100000.0))
+        used_b = 0.0
+        for h in acct_b.get("holdings", []):
+            sym = h["sym"]
+            new_buy = float(prices.get(sym, h["buyPx"]))
+            wt = float(h.get("wt", 0.0))
+            if new_buy > 0 and wt > 0:
+                sh = round((cap_b * (wt / 100.0)) / new_buy, 4)
+                h["buyPx"] = round(new_buy, 2)
+                h["shares"] = sh
+                used_b += sh * h["buyPx"]
+        acct_b["cashRs"] = round(max(0.0, cap_b - used_b), 2)
+        acct_b["cashPct"] = round((acct_b["cashRs"] / cap_b) * 100.0, 2) if cap_b > 0 else 0.0
+        acct_b["freezeDate"] = latest_date
+        acct_b["baseBmTri"] = float(bm.get("estTriCurrent", bm.get("baseTriB", 38840.19)))
+        acct_b["needsCloseReset"] = False
+        acct_b["anchoredToClose"] = True
+        bm["baseDateB"] = latest_date
+        bm["baseTriB"] = acct_b["baseBmTri"]
+        data["benchmark"] = bm
+        data["accountB"] = acct_b
+        print(f"[ANCHOR RESET] Account B anchored to {latest_date} official close (capital Rs.{cap_b:,.2f}).")
+
     # Mark Account A & Account B to market
     a_val, a_prev = mark_account(data["accountA"], prices, prev_prices)
     b_val, b_prev = mark_account(data["accountB"], prices, prev_prices)
 
-    now_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
     data["lastUpdatedDate"] = latest_date
     data["lastUpdatedIST"] = now_ist
-    data["source"] = f"Yahoo Finance NSE close ({len(fetched)}/{len(syms)} updated)"
+    data["marketStatus"] = market_status
+    data["source"] = f"Yahoo Finance NSE ({len(fetched)}/{len(syms)} updated)"
     data["prices"] = prices
     data["prevPrices"] = prev_prices
     data["dayChgPct"] = day_chg
