@@ -1060,6 +1060,42 @@
   .dh-kpi-grid, .dh-cov-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+
+/* === FULL-SCREEN LIVE ACCOUNT ANALYSIS POPUP (NO 5TH TAB) === */
+#ltModalOverlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(2, 6, 23, 0.86);
+  backdrop-filter: blur(6px);
+  display: none; align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 20px 14px;
+}
+#ltModalOverlay.open { display: flex; }
+#ltModalCard {
+  width: 100%; max-width: 1280px;
+  background: #0f172a; border: 1px solid rgba(45, 212, 191, 0.38);
+  border-radius: 14px; padding: 18px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.ltm-kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px; margin: 12px 0 14px;
+}
+.ltm-kpi {
+  background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px; padding: 9px 11px;
+}
+.ltm-kpi .kl { font-size: .62rem; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; }
+.ltm-kpi .kv { font-size: 1.05rem; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+.ltm-kpi .ks { font-size: .64rem; color: #94a3b8; margin-top: 2px; }
+.ltm-sec-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 7px 14px; margin-bottom: 14px;
+}
+.ltm-sec-row { font-size: .68rem; color: #cbd5e1; }
+.ltm-sec-track { position: relative; height: 7px; background: rgba(148,163,184,0.18); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+.ltm-sec-cap { position: absolute; left: 83.3%; top: 0; bottom: 0; width: 1.5px; background: rgba(248,113,113,0.75); }
+.ltm-qbox { background: rgba(30,41,59,0.48); border: 1px solid rgba(148,163,184,0.18); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+
 </style>
 </head>
 <body>
@@ -1100,7 +1136,7 @@
       </div>
       <div class="layer-nav-right">
         <button class="reset-pill" id="galResetBtn" onclick="resetToDefaults()" style="padding:4px 10px;font-size:.72rem;">↺ Reset</button>
-        <span class="live-dot-badge" id="galSyncBadge" title="Live Engine">● Live</span>
+        <span class="live-dot-badge" id="galSyncBadge" title="Showing official default rules">● Default</span>
         <span id="galBaselineNote" style="font-size:.66rem;color:#94a3b8;margin-left:6px;">Cards show official default rules</span>
       </div>
     </div>
@@ -1287,7 +1323,7 @@
         <div id="liveSectorAlerts"></div>
         <div id="liveSectorBars"></div>
         <div style="margin-top:12px;padding-top:9px;border-top:1px solid var(--border);">
-          <div class="sec-title" style="margin-bottom:4px;"><span>Braked Sectors Today (Dynamic Brake)</span><span id="liveBrakeCnt" class="badge b-stop"></span></div>
+          <div class="sec-title" style="margin-bottom:4px;"><span>Braked Sectors Today (Avg 1Y Drawdown ≤ −20%)</span><span id="liveBrakeCnt" class="badge b-stop"></span></div>
           <div class="brake-chips" id="liveBrakeChips"></div>
           <details class="sec-det"><summary>All 20 Sectors Status — Why Not Held? (<span id="liveUnheldCnt">0</span> unheld)</summary>
             <div class="table-wrap" style="max-height:220px;margin-top:6px;"><table class="mini-tbl"><thead><tr><th>Sector</th><th>Status</th><th>Top Candidate</th><th class="num">Sector Past 6M (vs TRI)</th><th class="num">Stock Next 1Y (Fwd)</th></tr></thead><tbody id="liveAllSecBody"></tbody></table></div>
@@ -1406,7 +1442,7 @@
         <div id="btSectorAlerts"></div>
         <div id="sectorBars"></div>
         <div style="margin-top:12px;padding-top:9px;border-top:1px solid var(--border);">
-          <div class="sec-title" style="margin-bottom:4px;"><span>Sector Bleeding Brake (Dynamic)</span><span id="brakeCount" class="badge b-stop"></span></div>
+          <div class="sec-title" style="margin-bottom:4px;"><span>Sector Bleeding Brake (Avg 1Y Drawdown ≤ −20%)</span><span id="brakeCount" class="badge b-stop"></span></div>
           <div class="brake-chips" id="brakeChips"></div>
           <details class="sec-det"><summary>All 20 Sectors Status — Why Not Held? (<span id="btUnheldCnt">0</span> unheld)</summary>
             <div class="table-wrap" style="max-height:220px;margin-top:6px;"><table class="mini-tbl"><thead><tr><th>Sector</th><th>Status</th><th>Top Candidate</th><th class="num">Sector Past 6M (vs TRI)</th><th class="num">Stock Next 1Y (Fwd)</th></tr></thead><tbody id="btAllSecBody"></tbody></table></div>
@@ -5324,9 +5360,9 @@ function renderGallery() {
             <div class="sk-s">TRI: ${s.stBm.cg.toFixed(1)}%</div>
           </div>
           <div class="sk-box">
-            <div class="sk-l">Diff vs TRI (Pre)</div>
-            <div class="sk-v ${diffPre>=0?'pos':'neg'}">${diffPre>=0?'+':''}${diffPre.toFixed(1)} pp</div>
-            <div class="sk-s">Pre +${preTot.toFixed(0)}% · TRI +${bmTot.toFixed(0)}%</div>
+            <div class="sk-l">Post-Tax Alpha / Yr</div>
+            <div class="sk-v ${(s.stPost.cg - s.stBm.cg)>=0?'pos':'neg'}">${(s.stPost.cg - s.stBm.cg)>=0?'+':''}${(s.stPost.cg - s.stBm.cg).toFixed(1)}%/yr</div>
+            <div class="sk-s">Pre-tax: ${(s.stPre.cg - s.stBm.cg)>=0?'+':''}${(s.stPre.cg - s.stBm.cg).toFixed(1)}%/yr</div>
           </div>
           <div class="sk-box">
             <div class="sk-l">Post-Tax Max DD</div>
@@ -5336,7 +5372,7 @@ function renderGallery() {
           <div class="sk-box">
             <div class="sk-l">Post-Tax Total</div>
             <div class="sk-v pos">+${postTot.toFixed(0)}%</div>
-            <div class="sk-s">₹100 → ₹${(100+postTot).toFixed(0)}</div>
+            <div class="sk-s">₹100 → ₹${(100+postTot).toFixed(0)} · TRI: ₹${(100+bmTot).toFixed(0)}</div>
           </div>
           <div class="sk-box">
             <div class="sk-l">Passing (Dec 2026)</div>
@@ -6104,6 +6140,296 @@ function _buildLiveGrowthSvg(history, key, acct, bm, curVal, bmCur) {
   </div>`;
 }
 
+function _computeAccountARuleBased(d) {
+  // Single source of truth: run Blueprint v5.4 quarterly rules from 2025-12 -> 2026-12 inside index.html
+  // and overlay today's live daily NSE prices from live_prices.json (never touches live_prices.json!).
+  const prices = (d && d.prices) || {};
+  const prevPrices = (d && d.prevPrices) || {};
+  const sim = (typeof activeSim !== 'undefined' && activeSim && activeSim.wkey === '2020_2026' && isAtDefaults())
+    ? activeSim
+    : runSimulation('2020_2026');
+  const snaps = sim.snapshots || [];
+  const baseSnap = snaps.find(x => x.date === '2025-12');
+  const lastSnap = snaps[snaps.length - 1];
+  const q26Snaps = snaps.filter(x => x.date >= '2026-03' && x.date <= '2026-12');
+  if (!baseSnap || !lastSnap) return null;
+
+  const cap = 100000;
+  const basePost = Number(baseSnap.post || 100);
+  const baseBm = Number(baseSnap.bench || 100);
+  const qEndPostVal = basePost > 0 ? cap * (Number(lastSnap.post) / basePost) : cap;
+  const bmCurStatic = baseBm > 0 ? (Number(lastSnap.bench) / baseBm - 1) * 100 : 0;
+  const bm = (d && d.benchmark) || {};
+  const bmRetA = (bm.baseTriA > 0 && bm.estTriCurrent > 0) ? ((Number(bm.estTriCurrent) - Number(bm.baseTriA)) / Number(bm.baseTriA) * 100) : bmCurStatic;
+
+  // Map latest Dec 2026 holdings to live daily prices (compute daily move relative to snapshot currP)
+  const hs = lastSnap.holdings || [];
+  let totVal = 0, totPrevVal = 0;
+  const cashRs = Math.max(0, qEndPostVal * (Number(lastSnap.cashPct || 0) / 100));
+  totVal += cashRs; totPrevVal += cashRs;
+  const rows = hs.map(h => {
+    const snapP = Number(h.currP || h.entryP || 1);
+    const liveP = (prices[h.sym] !== undefined && prices[h.sym] > 0) ? Number(prices[h.sym]) : snapP;
+    const ppx = (prevPrices[h.sym] !== undefined && prevPrices[h.sym] > 0) ? Number(prevPrices[h.sym]) : liveP;
+    const baseAllocRs = qEndPostVal * (Number(h.wt || 0) / 100);
+    const shares = snapP > 0 ? (baseAllocRs / snapP) : 0;
+    const posVal = shares * liveP;
+    const posPrev = shares * ppx;
+    totVal += posVal;
+    totPrevVal += posPrev;
+    const dPct = ppx > 0 ? ((liveP - ppx) / ppx * 100) : 0;
+    const totPct = h.entryP > 0 ? ((liveP - Number(h.entryP)) / Number(h.entryP) * 100) : Number(h.retPct || 0);
+    const costBasis = shares * Number(h.entryP || snapP);
+    const pnlRs = posVal - costBasis;
+    const holdM = Number(h.holdM || 0);
+    const taxType = holdM >= 12 ? 'LTCG 12.5%' : 'STCG 20%';
+    const estTax = pnlRs > 0 ? pnlRs * (holdM >= 12 ? 0.125 : 0.20) : 0;
+    const peakP = h.ddPeak < 0 ? (snapP / Math.max(0.01, 1 + h.ddPeak / 100)) : Math.max(snapP, liveP);
+    const effPeak = Math.max(peakP, liveP);
+    const ddPeak = effPeak > 0 ? ((liveP - effPeak) / effPeak * 100) : 0;
+    const evMatch = (lastSnap.evResults || []).find(r => r.sym === h.sym);
+    const why = evMatch && evMatch.rank ? `Rank #${evMatch.rank} · Score ${Number(evMatch.score||0).toFixed(1)}` : `${h.sleeve} holding`;
+    return {
+      sym: h.sym, co: h.co || h.sym, sec: h.sec || '', sleeve: h.sleeve || 'Core',
+      entryD: h.entryD || '—', holdM, buyPx: Number(h.entryP || snapP), px: liveP, ppx,
+      initWt: Number(h.entryWt || h.wt || 0), posVal, shares,
+      dPct, totPct, pnlRs, peakP: effPeak, ddPeak, taxType, estTax,
+      capLimit: Number(h.capLimit || (h.sleeve === 'Hypergrowth' ? 50 : 40)),
+      yellowCard: h.yellowCard || null, yellowReason: h.yellowReason || null, why
+    };
+  });
+  rows.forEach(r => { r.liveWt = totVal > 0 ? (r.posVal / totVal * 100) : 0; });
+  const totRetPct = (totVal - cap) / cap * 100;
+  const dayRs = totVal - totPrevVal;
+  const dayPct = totPrevVal > 0 ? ((totVal - totPrevVal) / totPrevVal * 100) : 0;
+  return {
+    key: 'A', label: '2026 Rule-Based Strategy (Since 1 Jan 2026)', freezeDate: '2026-01-01',
+    subtitle: 'True Blueprint v5.4 quarterly rules · Mar/Jun/Sep/Dec 2026 applied · Live NSE overlay',
+    capital: cap, val: totVal, cashRs, cashPct: totVal > 0 ? (cashRs / totVal * 100) : 0,
+    totRetPct, dayRs, dayPct, bmRet: bmRetA, rows,
+    qLogs: q26Snaps,
+    cumCosts26: Math.max(0, Number(lastSnap.cumCosts || 0) - Number(baseSnap.cumCosts || 0)),
+    cumTax26: Math.max(0, Number(lastSnap.cumTax || 0) - Number(baseSnap.cumTax || 0)),
+    lastSnap
+  };
+}
+
+function _computeAccountBLive(d) {
+  const acct = d.accountB;
+  const m = _evalFrozenAcct(acct, d.prices || {}, d.prevPrices || {});
+  const bm = d.benchmark || {};
+  const bmCur = Number(bm.estTriCurrent || bm.baseTriB || 1);
+  const bmRetB = bm.baseTriB > 0 ? ((bmCur - bm.baseTriB) / bm.baseTriB * 100) : 0;
+  const sim = (typeof activeSim !== 'undefined' && activeSim && activeSim.wkey === '2020_2026' && isAtDefaults())
+    ? activeSim : runSimulation('2020_2026');
+  const lastSnap = (sim.snapshots || [])[(sim.snapshots || []).length - 1];
+  const rows = m.rows.map(r => {
+    const peakP = Math.max(Number(r.buyPx || 0), Number(r.px || 0));
+    const ddPeak = peakP > 0 ? ((r.px - peakP) / peakP * 100) : 0;
+    const estTax = r.pnlRs > 0 ? r.pnlRs * 0.20 : 0;
+    const evMatch = lastSnap && (lastSnap.evResults || []).find(e => e.sym === r.sym);
+    const why = evMatch && evMatch.rank ? `Rank #${evMatch.rank} · Score ${Number(evMatch.score||0).toFixed(1)}` : `${r.sleeve} selection`;
+    return {
+      ...r, entryD: acct.freezeDate || '2026-12-23', holdM: 0, initWt: Number(r.wt || 0),
+      peakP, ddPeak, taxType: 'STCG 20%', estTax, yellowCard: null, yellowReason: null, why
+    };
+  });
+  return {
+    key: 'B', label: acct.label || 'True Live Forward (Since 23 Dec 2026)', freezeDate: acct.freezeDate || '2026-12-23',
+    subtitle: 'Forward live tracking from Day 1 · First scheduled rebalance: ' + (d.rebalanceDue ? _fmtShortDate(d.rebalanceDue) : 'Next Qtr'),
+    capital: Number(acct.capital || 100000), val: m.val, cashRs: Number(acct.cashRs || 0),
+    cashPct: m.val > 0 ? (Number(acct.cashRs || 0) / m.val * 100) : 0,
+    totRetPct: m.totRetPct, dayRs: m.dayRs, dayPct: m.dayPct, bmRet: bmRetB, rows,
+    qLogs: [], cumCosts26: 0, cumTax26: 0, lastSnap
+  };
+}
+
+function _buildReplacementBench(heldSyms, secWtMap, livePrices) {
+  const qi = P.q.length - 1;
+  const ev = evalQuarter(qi);
+  const cands = [].concat(
+    (ev.coreCands || []).map(c => ({ ...c, sleeve: 'Core' })),
+    (ev.hyperCands || []).map(c => ({ ...c, sleeve: 'Hypergrowth' }))
+  ).filter(c => !heldSyms.has(c.sym));
+  const out = [];
+  for (const c of cands) {
+    const sWt = Number(secWtMap[c.sec] || 0);
+    const isBraked = ev.braked && ev.braked[c.sec] !== undefined;
+    const isFull = sWt >= 24.9;
+    const lp = (livePrices && livePrices[c.sym] !== undefined) ? Number(livePrices[c.sym]) : Number(c.v[I_P] || 0);
+    out.push({ ...c, lp, sWt, status: isBraked ? `Sector Braked (${ev.braked[c.sec]}%)` : (isFull ? `Sector Full (${sWt.toFixed(1)}%/25%)` : 'Ready to Buy') });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+function openLiveAnalysisModal(k) {
+  _ltOpenAcct = k;
+  renderLiveAnalysisModal();
+  const ov = document.getElementById('ltModalOverlay');
+  if (ov) ov.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLiveAnalysisModal() {
+  const ov = document.getElementById('ltModalOverlay');
+  if (ov) ov.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLiveAnalysisModal(); });
+
+function renderLiveAnalysisModal() {
+  const body = document.getElementById('ltModalBody');
+  if (!body || !_liveFeed || !_ltOpenAcct) return;
+  const d = _liveFeed;
+  const m = _ltOpenAcct === 'A' ? _computeAccountARuleBased(d) : _computeAccountBLive(d);
+  if (!m) return;
+  const alpha = m.totRetPct - m.bmRet;
+  const cTot = m.totRetPct >= 0 ? '#2dd4bf' : '#f87171';
+  const cDay = m.dayPct >= 0 ? '#5eead4' : '#fca5a5';
+  const flags = d.splitFlags || {};
+
+  // Live sector allocation
+  const secWt = {};
+  m.rows.forEach(r => { secWt[r.sec] = (secWt[r.sec] || 0) + r.liveWt; });
+  const secBars = Object.entries(secWt).sort((a,b) => b[1] - a[1]).map(([s, wt]) => {
+    const pctW = Math.min(100, (wt / 30) * 100);
+    const col = wt >= 24.9 ? '#f59e0b' : '#38bdf8';
+    return `<div class="ltm-sec-row">
+      <div style="display:flex;justify-content:space-between;"><span>${s}</span><b>${wt.toFixed(1)}%</b></div>
+      <div class="ltm-sec-track"><div style="width:${pctW.toFixed(1)}%;height:100%;background:${col};"></div><div class="ltm-sec-cap" title="25% Sector Cap"></div></div>
+    </div>`;
+  }).join('');
+
+  // Auto-hide growth chart until >= 10 daily closes logged
+  const histLen = Array.isArray(d.history) ? d.history.length : 0;
+  const bm = d.benchmark || {};
+  const bmCur = Number(bm.estTriCurrent || bm.baseTriB || 1);
+  const chartHtml = histLen >= 10
+    ? _buildLiveGrowthSvg(d.history, m.key, { capital: m.capital, freezeDate: m.freezeDate, baseBmTri: bm.baseTriA }, bm, m.val, bmCur)
+    : '';
+
+  // Comprehensive Holdings table matching Tab 2 depth
+  const hRows = m.rows.sort((x, y) => y.liveWt - x.liveWt).map(r => {
+    const sf = flags[r.sym] !== undefined ? ` <span title="Large 1D move (${flags[r.sym]}%) — verify split/bonus" style="color:#fde68a;font-size:.66rem;">ⓘ</span>` : '';
+    const yc = r.yellowCard ? ` <span class="badge b-warn" style="font-size:.58rem;">YC</span>` : '';
+    const capLim = Number(r.capLimit || 40);
+    const ratio = capLim > 0 ? Math.min(100, (r.liveWt / capLim) * 100) : 0;
+    const barCol = ratio >= 80 ? '#f59e0b' : '#2dd4bf';
+    const taxBadge = r.taxType.startsWith('LTCG') ? '#6ee7b7' : '#fcd34d';
+    return `<tr>
+      <td><b>${r.sym}</b>${sf}${yc}<div style="font-size:.61rem;color:#94a3b8;">${r.why}</div></td>
+      <td><span class="badge ${r.sleeve==='Core'?'b-core':'b-hyper'}" style="font-size:.62rem;">${r.sleeve}</span></td>
+      <td style="font-size:.66rem;color:#cbd5e1;">${r.sec}</td>
+      <td style="font-size:.66rem;">${r.entryD}<div style="color:#94a3b8;font-size:.6rem;">${r.holdM}m</div></td>
+      <td class="num" style="font-size:.68rem;">${r.initWt.toFixed(1)}% → <b>${r.liveWt.toFixed(1)}%</b></td>
+      <td class="num" style="font-size:.68rem;">₹${r.peakP.toFixed(1)}<div style="color:${r.ddPeak<=-15?'#f87171':'#94a3b8'};font-size:.6rem;">${r.ddPeak.toFixed(1)}%</div></td>
+      <td class="num">₹${r.buyPx.toFixed(2)}</td>
+      <td class="num"><b>₹${r.px.toFixed(2)}</b></td>
+      <td class="num" style="color:${r.dPct>0?'#5eead4':(r.dPct<0?'#fca5a5':'#94a3b8')};">${r.dPct>0?'+':''}${r.dPct.toFixed(2)}%</td>
+      <td class="num" style="color:${r.totPct>=0?'#2dd4bf':'#f87171'};"><b>${_fmtPctSigned(r.totPct)}</b></td>
+      <td class="num">${_fmtRs(Math.round(r.pnlRs))}</td>
+      <td class="num" style="font-size:.65rem;"><span style="color:${taxBadge};">${r.taxType}</span><div style="color:#94a3b8;">${r.estTax>0?'₹'+Math.round(r.estTax).toLocaleString('en-IN'):'—'}</div></td>
+      <td class="num"><div style="display:flex;align-items:center;gap:4px;justify-content:flex-end;"><div style="width:38px;height:6px;background:rgba(148,163,184,0.2);border-radius:999px;overflow:hidden;"><div style="width:${ratio.toFixed(0)}%;height:100%;background:${barCol};"></div></div><span style="font-size:.62rem;color:#94a3b8;">${r.liveWt.toFixed(0)}/${capLim}%</span></div></td>
+    </tr>`;
+  }).join('');
+
+  // Quarterly Activity Log
+  let qHtml = '';
+  if (m.key === 'A' && m.qLogs && m.qLogs.length) {
+    qHtml = m.qLogs.map(q => {
+      const bTxt = (q.buys || []).length ? (q.buys || []).map(b => `<span style="color:#5eead4;">+ ${b.sym}</span> (${b.sleeve}, ${Number(b.wt).toFixed(1)}%)`).join(' · ') : '<span style="color:#64748b;">None</span>';
+      const eTxt = (q.exits || []).length ? (q.exits || []).map(e => `<span style="color:#fca5a5;">− ${e.sym}</span> (${e.reason || 'Exit'}, ${e.taxType || ''})`).join(' · ') : '<span style="color:#64748b;">None</span>';
+      return `<div class="ltm-qbox">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <b style="color:#f8fafc;font-size:.76rem;">Quarter ${q.date} (FY${q.fy})</b>
+          <span style="font-size:.66rem;color:#94a3b8;">Holdings: ${q.holdings.length} · Cash: ${Number(q.cashPct).toFixed(1)}% · Qtr Fees+Tax: ₹${(Number(q.qCost)+Number(q.qTax)).toFixed(2)}</span>
+        </div>
+        <div style="font-size:.69rem;color:#cbd5e1;margin-bottom:2px;"><b>Buys:</b> ${bTxt}</div>
+        <div style="font-size:.69rem;color:#cbd5e1;"><b>Exits / Stops:</b> ${eTxt}</div>
+      </div>`;
+    }).join('');
+  } else {
+    qHtml = `<div class="ltm-qbox" style="font-size:.72rem;color:#cbd5e1;"><b>Day 1 Buy (${_fmtShortDate(m.freezeDate)})</b> — ${m.rows.length} positions entered using Blueprint v5.4 rules. First scheduled rule-based rebalance: <b>${d.rebalanceDue ? _fmtShortDate(d.rebalanceDue) : 'Next quarter end'}</b>.</div>`;
+  }
+
+  // Next-in-Line Replacement Bench
+  const heldSet = new Set(m.rows.map(r => r.sym));
+  const bench = _buildReplacementBench(heldSet, secWt, d.prices || {});
+  const benchRows = bench.length ? bench.map(b => `<tr>
+    <td class="num" style="color:#94a3b8;">#${b.rank || '—'}</td>
+    <td><b>${b.sym}</b><div style="font-size:.6rem;color:#94a3b8;">${(b.co||'').slice(0,26)}</div></td>
+    <td><span class="badge ${b.sleeve==='Core'?'b-core':'b-hyper'}" style="font-size:.62rem;">${b.sleeve}</span></td>
+    <td style="font-size:.66rem;color:#cbd5e1;">${b.sec}</td>
+    <td class="num">₹${b.lp.toFixed(1)}</td>
+    <td class="num"><b>${Number(b.score||0).toFixed(1)}</b></td>
+    <td class="num">${fmtPct(b.v[I_ROE],1)}</td>
+    <td class="num">${b.v[I_PE]!==null?fmt(b.v[I_PE],1)+'x':'—'}</td>
+    <td class="num">${b.v[I_PEG]!==null?fmt(b.v[I_PEG],2)+'x':'—'}</td>
+    <td style="font-size:.65rem;color:${b.status.startsWith('Ready')?'#5eead4':'#fde68a'};">${b.status}</td>
+  </tr>`).join('') : `<tr><td colspan="10" style="color:#94a3b8;padding:8px;">No additional qualifying stocks waiting right now.</td></tr>`;
+
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:10px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge ${m.key==='A'?'b-core':'b-held'}">Account ${m.key} · ${_fmtShortDate(m.freezeDate)}</span>
+          <span style="font-size:1.05rem;font-weight:800;color:#f8fafc;">${m.label}</span>
+        </div>
+        <div style="font-size:.71rem;color:#94a3b8;margin-top:3px;">${m.subtitle}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="action-btn" type="button" onclick="exportLiveTrackCSV()">⬇ History CSV</button>
+        <button class="action-btn" type="button" style="background:rgba(45,212,191,0.16);border-color:rgba(45,212,191,0.45);color:#5eead4;" onclick="closeLiveAnalysisModal()">← Back to Tab 1</button>
+      </div>
+    </div>
+
+    <div class="ltm-kpi-grid">
+      <div class="ltm-kpi"><div class="kl">Portfolio Value</div><div class="kv">${_fmtRs(Math.round(m.val))}</div><div class="ks">Started ${_fmtRs(m.capital)}</div></div>
+      <div class="ltm-kpi"><div class="kl">Total Return</div><div class="kv" style="color:${cTot};">${_fmtPctSigned(m.totRetPct)}</div><div class="ks">${m.key==='A'?'Post-tax & fees':'Live mark-to-market'}</div></div>
+      <div class="ltm-kpi"><div class="kl">1-Day Change</div><div class="kv" style="color:${cDay};">${_fmtPctSigned(m.dayPct)}</div><div class="ks">${m.dayRs>=0?'+':''}${_fmtRs(Math.round(m.dayRs))}</div></div>
+      <div class="ltm-kpi"><div class="kl">Nifty 500 (est. TRI)</div><div class="kv">${_fmtPctSigned(m.bmRet)}</div><div class="ks">Benchmark</div></div>
+      <div class="ltm-kpi"><div class="kl">Alpha vs. TRI</div><div class="kv" style="color:${alpha>=0?'#2dd4bf':'#f87171'};">${_fmtPctSigned(alpha)}</div><div class="ks">${m.rows.length} holdings</div></div>
+      <div class="ltm-kpi"><div class="kl">Cash Balance</div><div class="kv">${_fmtRs(Math.round(m.cashRs))}</div><div class="ks">${m.cashPct.toFixed(1)}% cash</div></div>
+    </div>
+
+    ${chartHtml}
+
+    <div style="font-size:.78rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;">Live Sector Allocation (vs. 25% Cap)</div>
+    <div class="ltm-sec-grid">${secBars}</div>
+
+    <div style="font-size:.78rem;font-weight:700;color:#e2e8f0;margin:10px 0 6px;">Comprehensive Holdings — Matching Tab 2 Backtest Depth</div>
+    <div class="table-wrap" style="max-height:360px;">
+      <table>
+        <thead><tr>
+          <th>Stock &amp; Why</th><th>Sleeve</th><th>Sector</th><th>Entry / Age</th>
+          <th class="num">Init → Cur Wt</th><th class="num">Peak ₹ / DD</th>
+          <th class="num">Buy ₹</th><th class="num">Latest ₹</th><th class="num">1D %</th>
+          <th class="num">Total %</th><th class="num">P&amp;L ₹</th>
+          <th class="num">Est. Tax</th><th class="num">Cap Cushion</th>
+        </tr></thead>
+        <tbody>${hRows}</tbody>
+      </table>
+    </div>
+
+    <div style="font-size:.78rem;font-weight:700;color:#e2e8f0;margin:14px 0 6px;">Quarterly Activity Log</div>
+    ${qHtml}
+
+    <div style="font-size:.78rem;font-weight:700;color:#e2e8f0;margin:14px 0 6px;">Next-in-Line Replacement Bench (Top Qualifying Waiting Stocks)</div>
+    <div class="table-wrap" style="max-height:260px;">
+      <table>
+        <thead><tr>
+          <th class="num">Rank</th><th>Stock</th><th>Sleeve</th><th>Sector</th>
+          <th class="num">Live ₹</th><th class="num">Score</th><th class="num">ROE</th>
+          <th class="num">P/E</th><th class="num">PEG</th><th>Status</th>
+        </tr></thead>
+        <tbody>${benchRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
 function renderLiveTrack() {
   const grid = document.getElementById('ltCardsGrid');
   const badge = document.getElementById('ltFreshBadge');
@@ -6111,7 +6437,7 @@ function renderLiveTrack() {
   if (!grid || !badge) return;
   if (!_liveFeed) {
     badge.textContent = '● Offline mode (auto-updates daily once hosted on GitHub Pages)';
-    grid.innerHTML = '<div style="font-size:.75rem;color:#94a3b8;padding:4px 2px;">Upload <b>index.html</b> + <b>live_prices.json</b> to GitHub Pages to activate live daily mark-to-market tracking for Account A (1 Jan 2026) and Account B (23 Dec 2026).</div>';
+    grid.innerHTML = '<div style="font-size:.75rem;color:#94a3b8;padding:4px 2px;">Open your live GitHub Pages link to activate Account A (1 Jan 2026 rule-based) and Account B (23 Dec 2026 live forward) tracking.</div>';
     return;
   }
   const d = _liveFeed;
@@ -6144,81 +6470,43 @@ function renderLiveTrack() {
     badge.textContent = `● Official Close · ${shortDt}${timeOnly ? ' · ' + timeOnly : ''}`;
   }
 
-  const bm = d.benchmark || {};
-  const bmCur = Number(bm.estTriCurrent || bm.baseTriB || 1);
-  const bmRetA = bm.baseTriA > 0 ? ((bmCur - bm.baseTriA) / bm.baseTriA * 100) : 0;
-  const bmRetB = bm.baseTriB > 0 ? ((bmCur - bm.baseTriB) / bm.baseTriB * 100) : 0;
-  const mA = _evalFrozenAcct(d.accountA, d.prices || {}, d.prevPrices || {});
-  const mB = _evalFrozenAcct(d.accountB, d.prices || {}, d.prevPrices || {});
+  const mA = _computeAccountARuleBased(d);
+  const mB = _computeAccountBLive(d);
 
-  function cardHtml(key, acct, m, bmRet) {
-    const alpha = m.totRetPct - bmRet;
-    const isOpen = _ltOpenAcct === key;
+  function cardHtml(m) {
+    if (!m) return '';
+    const alpha = m.totRetPct - m.bmRet;
     const cTot = m.totRetPct >= 0 ? '#2dd4bf' : '#f87171';
     const cDay = m.dayPct >= 0 ? '#5eead4' : '#fca5a5';
-    const tagBg = key === 'A' ? 'rgba(56,189,248,0.14)' : 'rgba(45,212,191,0.16)';
-    const tagCol = key === 'A' ? '#7dd3fc' : '#5eead4';
-    return `<div style="background:rgba(30,41,59,0.55);border:1px solid ${isOpen ? 'rgba(45,212,191,0.55)' : 'rgba(148,163,184,0.2)'};border-radius:10px;padding:10px 12px;">
+    const tagBg = m.key === 'A' ? 'rgba(56,189,248,0.14)' : 'rgba(45,212,191,0.16)';
+    const tagCol = m.key === 'A' ? '#7dd3fc' : '#5eead4';
+    return `<div style="background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.22);border-radius:10px;padding:10px 12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-        <span style="font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:999px;background:${tagBg};color:${tagCol};">Account ${key} · ${_fmtShortDate(acct.freezeDate)}</span>
-        <span style="font-size:.64rem;color:#94a3b8;">${acct.holdings.length} stocks · ${acct.cashPct.toFixed(1)}% cash</span>
+        <span style="font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:999px;background:${tagBg};color:${tagCol};">Account ${m.key} · ${_fmtShortDate(m.freezeDate)}</span>
+        <span style="font-size:.64rem;color:#94a3b8;">${m.rows.length} stocks · ${m.cashPct.toFixed(1)}% cash</span>
       </div>
-      <div style="font-size:.74rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;">${acct.label}</div>
+      <div style="font-size:.74rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;">${m.label}</div>
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <div>
           <span style="font-size:1.25rem;font-weight:800;color:${cTot};">${_fmtPctSigned(m.totRetPct)}</span>
-          <span style="font-size:.78rem;color:#f8fafc;font-weight:700;margin-left:6px;">${_fmtRs(m.val)}</span>
+          <span style="font-size:.78rem;color:#f8fafc;font-weight:700;margin-left:6px;">${_fmtRs(Math.round(m.val))}</span>
         </div>
         <span style="font-size:.68rem;font-weight:700;color:${cDay};">1D: ${_fmtPctSigned(m.dayPct)} (${m.dayRs>=0?'+':''}${_fmtRs(Math.round(m.dayRs))})</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.67rem;color:#cbd5e1;">
-        <span>Nifty 500 (est. TRI): <b>${_fmtPctSigned(bmRet)}</b> · Alpha: <b style="color:${alpha>=0?'#2dd4bf':'#f87171'};">${_fmtPctSigned(alpha)}</b></span>
-        <button class="action-btn" type="button" style="padding:2px 8px;font-size:.64rem;" onclick="toggleLiveTrackDetail('${key}')">${isOpen ? '▲ Hide' : '▼ Holdings'}</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:.67rem;color:#cbd5e1;">
+        <span>Nifty 500 (est. TRI): <b>${_fmtPctSigned(m.bmRet)}</b> · Alpha: <b style="color:${alpha>=0?'#2dd4bf':'#f87171'};">${_fmtPctSigned(alpha)}</b></span>
+        <button class="action-btn" type="button" style="padding:3px 10px;font-size:.65rem;background:rgba(45,212,191,0.14);border-color:rgba(45,212,191,0.4);color:#5eead4;" onclick="openLiveAnalysisModal('${m.key}')">Open Full Analysis →</button>
       </div>
     </div>`;
   }
 
-  grid.innerHTML = cardHtml('A', d.accountA, mA, bmRetA) + cardHtml('B', d.accountB, mB, bmRetB);
-
+  grid.innerHTML = cardHtml(mA) + cardHtml(mB);
   const det = document.getElementById('ltDetailBox');
-  if (!det) return;
-  if (!_ltOpenAcct) { det.style.display = 'none'; return; }
-  det.style.display = 'block';
-  const m = _ltOpenAcct === 'A' ? mA : mB;
-  const acct = _ltOpenAcct === 'A' ? d.accountA : d.accountB;
-  const flags = d.splitFlags || {};
-  const chartHtml = _buildLiveGrowthSvg(d.history || [], _ltOpenAcct, acct, bm, m.val, bmCur);
-  const trs = m.rows.sort((x, y) => y.liveWt - x.liveWt).map(r => {
-    const sf = flags[r.sym] !== undefined ? ` <span title="Large 1D move (${flags[r.sym]}%) — verify split/bonus" style="color:#fde68a;font-size:.68rem;cursor:help;">ⓘ Check Split</span>` : '';
-    const capLim = Number(r.capLimit || 40);
-    const ratio = capLim > 0 ? Math.min(100, (r.liveWt / capLim) * 100) : 0;
-    const barCol = ratio >= 80 ? '#f59e0b' : '#2dd4bf';
-    const cushionCell = `<div style="display:flex;align-items:center;gap:5px;justify-content:flex-end;">
-      <div style="width:46px;height:6px;background:rgba(148,163,184,0.2);border-radius:999px;overflow:hidden;"><div style="width:${ratio.toFixed(0)}%;height:100%;background:${barCol};"></div></div>
-      <span style="font-size:.64rem;color:#94a3b8;min-width:44px;text-align:right;">${r.liveWt.toFixed(0)}/${capLim}%</span>
-    </div>`;
-    return `<tr>
-      <td><b>${r.sym}</b>${sf}<div style="font-size:.62rem;color:#94a3b8;">${r.sec}</div></td>
-      <td>${r.sleeve}</td>
-      <td class="num">${r.liveWt.toFixed(1)}%</td>
-      <td class="num">${cushionCell}</td>
-      <td class="num">₹${r.buyPx.toFixed(2)}</td>
-      <td class="num"><b>₹${r.px.toFixed(2)}</b></td>
-      <td class="num" style="color:${r.dPct>=0?'#5eead4':'#fca5a5'};">${_fmtPctSigned(r.dPct)}</td>
-      <td class="num" style="color:${r.totPct>=0?'#2dd4bf':'#f87171'};"><b>${_fmtPctSigned(r.totPct)}</b></td>
-      <td class="num">${_fmtRs(Math.round(r.pnlRs))}</td>
-    </tr>`;
-  }).join('');
-  det.innerHTML = `${chartHtml}<div style="font-size:.74rem;font-weight:700;color:#e2e8f0;margin-bottom:6px;">Account ${_ltOpenAcct} Holdings — ${acct.label} (Started ${_fmtRs(acct.capital)}, Cash ${_fmtRs(acct.cashRs)})</div>
-    <div class="table-wrap" style="max-height:320px;">
-      <table><thead><tr><th>Stock</th><th>Sleeve</th><th class="num">Wt %</th><th class="num" title="Current position weight vs maximum sleeve trim cap">Cap Cushion</th><th class="num">Buy ₹</th><th class="num">Latest ₹</th><th class="num">1D %</th><th class="num">Total %</th><th class="num">P&amp;L ₹</th></tr></thead><tbody>${trs}</tbody></table>
-    </div>`;
+  if (det) det.style.display = 'none';
+  if (document.getElementById('ltModalOverlay')?.classList.contains('open')) renderLiveAnalysisModal();
 }
 
-function toggleLiveTrackDetail(k) {
-  _ltOpenAcct = (_ltOpenAcct === k) ? null : k;
-  renderLiveTrack();
-}
+function toggleLiveTrackDetail(k) { openLiveAnalysisModal(k); }
 
 function exportLiveTrackCSV() {
   if (!_liveFeed || !_liveFeed.history) return;
@@ -6248,5 +6536,11 @@ function exportLiveTrackCSV() {
 })();
 
 </script>
+
+<div id="ltModalOverlay" onclick="if(event.target===this) closeLiveAnalysisModal();">
+  <div id="ltModalCard">
+    <div id="ltModalBody"></div>
+  </div>
+</div>
 </body>
 </html>
