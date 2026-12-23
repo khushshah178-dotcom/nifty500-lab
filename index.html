@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nifty 500 Quant Strategy Lab — Live Backtest Portal (v5.18 (v1.0))</title>
+<title>Nifty 500 Quant Strategy Lab — Live Backtest Portal — Site v1.0</title>
 <style>
   :root {
     --bg: #0f172a; --panel: #1e293b; --panel-2: #162032; --border: #334155;
@@ -1120,7 +1120,7 @@
       <div id="dataHealthContainer" class="hidden" style="margin-top:12px;"></div>
     </div>
 
-    <div class="v16-layer-foot">Curated by <strong style="color:#cbd5e1;">Khush Shah</strong> · Dataset: 2016-12 &rarr; 2026-12 (<code>v5_FINAL</code>) · Nifty 500 TRI · 0.25% RT, 20% STCG / 12.5% LTCG · Build v5.18 (v1.0) · Current constituents (survivorship bias applies) · Research only — not investment advice.</div>
+    <div class="v16-layer-foot">Curated by <strong style="color:#cbd5e1;">Khush Shah</strong> · Dataset: 2016-12 &rarr; 2026-12 (<code>v5_FINAL</code>) · Nifty 500 TRI · 0.25% RT, 20% STCG / 12.5% LTCG · Site v1.0 · Current constituents (survivorship bias applies) · Research only — not investment advice.</div>
   </div>
 
   <!-- ===================== LAYER 2: STRATEGY THESIS SHEET ===================== -->
@@ -1141,7 +1141,7 @@
       </div>
     </div>
     <div id="thesisDynamicContent"></div>
-    <div class="v16-layer-foot">Curated by <strong style="color:#cbd5e1;">Khush Shah</strong> · Dataset: 2016-12 &rarr; 2026-12 · Nifty 500 TRI · Post-Tax STCG/LTCG · Build v5.18 (v1.0) · Research only — not investment advice.</div>
+    <div class="v16-layer-foot">Curated by <strong style="color:#cbd5e1;">Khush Shah</strong> · Dataset: 2016-12 &rarr; 2026-12 · Nifty 500 TRI · Post-Tax STCG/LTCG · Site v1.0 · Research only — not investment advice.</div>
   </div>
 
   <!-- ===================== LAYER 3: EXISTING 4-TAB PORTAL ===================== -->
@@ -1191,7 +1191,7 @@
 
   <div class="slim-ctrl-bar">
     <div class="slim-left">
-      <span class="sync-badge" id="syncBadge">● Live-Synced v5.4</span>
+      <span class="sync-badge" id="syncBadge">● Recomputed v5.4</span>
       <span class="pill-ctx pill-live" id="modeSummaryPill" style="margin-left:2px;">Blueprint v5.4 · Core + Hypergrowth</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1231,8 +1231,8 @@
       </div>
       <div class="mode-grp">
         <span class="mode-lbl">Idle Cash Yield (Liquid Fund):</span>
-        <button class="m-btn active" id="cy_0" onclick="setCashYield(0)">0% Off (Default)</button>
-        <button class="m-btn" id="cy_5" onclick="setCashYield(5)">5% p.a.</button>
+        <button class="m-btn" id="cy_0" onclick="setCashYield(0)">0% Off</button>
+        <button class="m-btn active" id="cy_5" onclick="setCashYield(5)">5% p.a. (Default)</button>
         <button class="m-btn" id="cy_6" onclick="setCashYield(6)">6% p.a.</button>
         <span style="font-size:.66rem;color:var(--muted);">(30% slab tax applied post-tax)</span>
       </div>
@@ -1256,10 +1256,11 @@
           <span id="ltFreshBadge" style="font-size:.66rem;padding:2px 8px;border-radius:999px;background:rgba(45,212,191,0.14);color:#5eead4;border:1px solid rgba(45,212,191,0.35);">● Waiting for live feed</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span id="ltRebalBadge" style="font-size:.66rem;color:#cbd5e1;background:rgba(148,163,184,0.12);padding:2px 8px;border-radius:6px;">Next Scheduled Rebalance: 31 Mar 2027</span>
+          <span id="ltRebalBadge" style="font-size:.66rem;color:#cbd5e1;background:rgba(148,163,184,0.12);padding:2px 8px;border-radius:6px;">Next Scheduled Rebalance: Loading…</span>
           <button class="action-btn" type="button" style="padding:3px 9px;font-size:.66rem;" onclick="exportLiveTrackCSV()">⬇ History CSV</button>
         </div>
       </div>
+      <div style="font-size:.66rem;color:#94a3b8;margin-bottom:8px;">Daily NSE prices on Tab 1 are a <strong style="color:#cbd5e1;">display-only overlay</strong> — stock picks, weights, and Tabs 2–4 remain locked to the verified quarterly/monthly dataset.</div>
       <div id="ltCardsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;"></div>
       <div id="ltDetailBox" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);"></div>
     </div>
@@ -1268,7 +1269,7 @@
     <div class="split-2">
       <div class="card">
         <div class="sec-title">
-          <span>Recommended Portfolio Today (Dec 2026)</span>
+          <span>Recommended Portfolio Today (<span id="livePortMonthStamp">Latest</span>)</span>
           <div style="display:flex;gap:6px;align-items:center;"><button class="action-btn" onclick="resetManualOverrides()">↺ Reset Overrides</button><button class="action-btn" onclick="exportLivePortfolioCSV()">⬇ Portfolio CSV</button></div>
         </div>
         <div style="font-size:.74rem;color:#7dd3fc;margin-bottom:4px;">Fresh Day-1 Buy List <span id="liveDateStamp"></span> · Assumes 100% new cash — check Tab 2 for carried-over holdings, Yellow Cards &amp; P/E Watch.</div>
@@ -1524,10 +1525,10 @@
     <!-- FULL TRADE LEDGER & COMPLETE PERIOD SUMMARY TABLE -->
     <div class="card">
       <div class="sec-title">
-        <span>Full Trade Ledger &amp; Complete Period Summary (<span id="ledgerWinLabel" class="info"></span>) <button class="action-btn" id="btLedgerTglBtn" type="button" style="margin-left:8px;padding:3px 9px;font-size:.68rem;" onclick="const w=document.getElementById('btLedgerWrap');const show=w.style.display==='none';w.style.display=show?'':'none';this.textContent=show?'▲ Hide Ledger':'▼ Show Full Trade Ledger';">▼ Show Full Trade Ledger</button></span>
+        <span>Full Trade Ledger &amp; Complete Period Summary (<span id="ledgerWinLabel" class="info"></span>) <button class="action-btn" id="btLedgerTglBtn" type="button" style="margin-left:8px;padding:3px 9px;font-size:.68rem;" onclick="const w=document.getElementById('btLedgerWrap');const show=w.style.display==='none';w.style.display=show?'':'none';this.textContent=show?'▲ Hide Ledger':'▼ Show Full Trade Ledger';">▲ Hide Ledger</button></span>
         <button class="action-btn" onclick="exportLedgerCSV()">⬇ Full Trade Ledger CSV</button>
       </div>
-      <div id="btLedgerWrap" style="display:none;">
+      <div id="btLedgerWrap">
       <div class="recon-strip" id="ledgerReconStrip"></div>
       <div class="toolbar">
         <div class="chip-row">
@@ -1569,13 +1570,12 @@
       </div>
       </div>
     </div>
+    <div class="foot">
+    <span id="btEngineRulesFoot"><strong>Locked Blueprint v5.4 Engine Rules:</strong> Raw Composite Ranking · No 12% Winner Trim · No Hypergrowth Margin Filter · 25% Combined Sector Cap · Quarterly-Only -20% Stop-Loss from Entry/Peak + Watchlist · -20% Sector Bleeding Brake · 0.25% Round-Trip Fees + 20% STCG (&lt;12m) / 12.5% LTCG (≥12m) · Conservative tax floor (loss set-off &amp; ₹1.25L exemption not credited) · Powered solely by <code>Nifty500_Master_Dataset_v5_FINAL.xlsx</code>. Standard DIY survivorship caveat applies.</span>
+  </div>
   </div>
 
-  <div class="foot">
-    <span id="btEngineRulesFoot"><strong>Locked Blueprint v5.4 Engine Rules:</strong> Raw Composite Ranking · No 12% Winner Trim · No Hypergrowth Margin Filter · 25% Combined Sector Cap · Quarterly-Only -20% Stop-Loss from Entry/Peak + Watchlist · -20% Sector Bleeding Brake · 0.25% Round-Trip Fees + 20% STCG (&lt;12m) / 12.5% LTCG (≥12m) · Powered solely by <code>Nifty500_Master_Dataset_v5_FINAL.xlsx</code>. Standard DIY survivorship caveat applies.</span>
-  </div>
-
-  <!-- ==================== TAB 3: PORTFOLIO RISK & ANALYTICS LAB (v2) ==================== -->
+  <!-- ===================== TAB 3: PORTFOLIO RISK & ANALYTICS LAB (v2) ==================== -->
   <div id="tabRisk" class="hidden">
     <div class="risk-bar">
       <div class="risk-field">
@@ -1903,7 +1903,7 @@
   </div>
 
 <footer class="site-footer">
-    Curated by <strong style="color:#cbd5e1;">Khush Shah</strong> · Dataset: 2016-12 &rarr; 2026-12 · Nifty 500 TRI · Post-Tax STCG/LTCG · Build v5.18 (v1.0) · Current constituents (survivorship bias applies) · Research only — not investment advice.
+    Curated by <strong style="color:#cbd5e1;">Khush Shah</strong> · Dataset: 2016-12 &rarr; 2026-12 · Nifty 500 TRI · Post-Tax STCG/LTCG · Site v1.0 · Current constituents (survivorship bias applies) · Research only — not investment advice.
   </footer>
   </div><!-- /#viewPortal -->
 </div><!-- /.container -->
@@ -1985,7 +1985,7 @@ let _combo16Cache = null;
 let _layersReady = false;
 
 let exitMode = 'v53';     // 'v53' (Layered default) | 'v52' (Strict old baseline)
-let cashYieldPct = 0;     // 0 (default) | 5 | 6 (% p.a. pre-tax liquid fund)
+let cashYieldPct = 5;     // 0 | 5 (default) | 6 (% p.a. pre-tax liquid fund)
 
 function renderActiveRulesStrip() {
   const el = document.getElementById('activeRulesStrip');
@@ -2002,7 +2002,7 @@ function renderActiveRulesStrip() {
       <div class="rules-grid">
         <div class="rg-item"><b>-20% Stop-Loss</b>Losing (Px &lt; Buy) → sell now · Winning (Px ≥ Buy) → 1Q Yellow Card.</div>
         <div class="rg-item"><b>Screener Drop</b>1b / 2b green → 1Q YC · 2Q P/E-only → <strong>P/E Watch</strong> (hold) · 2b loss or 3+b → sell now.</div>
-        <div class="rg-item"><b>Hard Stock Cap</b>Healthy: 30%→35%→40% (+5%/qtr) · YC stock snaps back to 25%→20%.</div>
+        <div class="rg-item"><b>Hard Stock Cap</b>Healthy: starts ${R('hardCap').val+5}% → up to 50% max (+5%/qtr) · YC snaps back to 25%→20%.</div>
         <div class="rg-item"><b>Super-Win Stop</b>Marked Optional · <strong>${R('swStop').on?'ON':'OFF'}</strong> (${R('swStop').on?'≥20% & ≤'+R('swStop').val+'% → 12%':'toggle above to enable'}).</div>
       </div>`;
   } else {
@@ -2883,7 +2883,7 @@ function recomputeAll() {
   document.getElementById('qSlider').max = activeSim.snapshots.length - 1;
   const _sbName = strategyPreset === 'vq25' ? 'VQ-25' : 'v5.4';
   const _sbLdr = leaderBoostOn ? ' +L7' : '';
-  document.getElementById('syncBadge').textContent = `● Live-Synced ${_sbName}${_sbLdr} (${activeSim.ms} ms)`;
+  document.getElementById('syncBadge').textContent = `● Recomputed ${_sbName}${_sbLdr} (${activeSim.ms} ms)`;
   if (currentTab === 'bt') renderBT(); else if (currentTab === 'risk') renderRiskTab(); else if (currentTab === 'cmp') renderCmpTab();
   if (_layersReady) {
     if (currentView === 'gallery') renderGallery();
@@ -2905,6 +2905,7 @@ function renderLive() {
   const braked = ev.braked, caution = ev.caution;
 
   const dSt = document.getElementById('liveDateStamp'); if (dSt) dSt.textContent = `(as of ${qDate} · FY${qFy})`;
+  const _pmSt = document.getElementById('livePortMonthStamp'); if (_pmSt && typeof _fmtShortDate === 'function') _pmSt.textContent = _fmtShortDate(qDate + '-01').replace(/^\d+\s+/, ''); else if (_pmSt) _pmSt.textContent = qDate;
   const sDt = document.getElementById('liveSecDate'); if (sDt) sDt.textContent = `${qDate}`;
 
   const port = [], secWt = {}, blk = {}, heldSet = new Set();
@@ -2964,7 +2965,7 @@ function renderLive() {
     const curSel = manualWeights[p.sym] !== undefined ? String(manualWeights[p.sym]) : 'auto';
     const opts = ['auto','5','8','10','12','15'].map(o => `<option value="${o}" ${curSel===o?'selected':''}>${o==='auto'?'Auto ('+fmt(p.wt,0)+'%)':o+'%'}</option>`).join('');
     const _isL = leaderBoostOn && p.isLeader;
-    return `<tr><td><strong class="${_isL?'sym-ldr':''}">${p.sym}</strong>${ldrTag(p.isLeader, true)}<div style="font-size:.68rem;color:var(--muted);">${p.co.slice(0,22)}</div>${renderNotes(p.notes)}</td><td><span class="badge ${p.sleeve==='Core'?'b-core':'b-hyper'}">${p.sleeve}</span></td><td style="color:var(--muted);font-size:.74rem;">${p.sec.slice(0,19)}</td><td class="num"><select class="wt-sel" onchange="onManualWt('${p.sym}', this.value)">${opts}</select></td><td class="num">₹${fmt(p.v[I_P],1)}</td><td class="num">${fmt(p.v[I_PE],1)}x</td><td class="num">${fmt(p.v[I_PEG],2)}x</td><td class="num"><strong class="${_isL?'sym-ldr':''}">${fmt(p.score,1)}</strong></td></tr>`;
+    return `<tr><td><strong class="${_isL?'sym-ldr':''}">${p.sym}</strong>${ldrTag(p.isLeader, true)}<div style="font-size:.68rem;color:var(--muted);">${p.co.slice(0,22)}</div>${renderNotes(p.notes)}</td><td><span class="badge ${p.sleeve==='Core'?'b-core':'b-hyper'}">${p.sleeve}</span></td><td style="color:var(--muted);font-size:.74rem;">${p.sec.slice(0,19)}</td><td class="num"><select class="wt-sel" onchange="onManualWt('${p.sym}', this.value)">${opts}</select></td><td class="num">${(() => { const _lf=(typeof _liveFeed!=='undefined'&&_liveFeed)?_liveFeed:null; const _lp=(_lf&&_lf.prices&&_lf.prices[p.sym]!==undefined)?Number(_lf.prices[p.sym]):null; return _lp!==null ? '<span title="Live NSE price ('+(_lf.lastUpdatedDate||'')+') — display only; picks &amp; weights stay quarterly" style="color:#e2e8f0;font-weight:600;">₹'+fmt(_lp,1)+'</span>' : '₹'+fmt(p.v[I_P],1); })()}</td><td class="num">${fmt(p.v[I_PE],1)}x</td><td class="num">${fmt(p.v[I_PEG],2)}x</td><td class="num"><strong class="${_isL?'sym-ldr':''}">${fmt(p.score,1)}</strong></td></tr>`;
   }).join('') : `<tr><td colspan="8" style="color:var(--muted);padding:10px;">No stocks pass active rules.</td></tr>`;
 
   renderSectorBarsWithAlerts(secWt, 'liveSectorAlerts', 'liveSectorBars', caution);
@@ -3002,7 +3003,7 @@ function renderLiveTable() {
     const _ld = (_lf && _lf.dayChgPct && _lf.dayChgPct[r.sym] !== undefined) ? Number(_lf.dayChgPct[r.sym]) : null;
     const _dispP = _lp !== null ? _lp : r.v[I_P];
     const _pCell = _dispP !== null ? (_lp !== null ? `<span title="Live NSE price (${_lf.lastUpdatedDate || ''})" style="color:#e2e8f0;font-weight:600;">₹${fmt(_dispP,1)}</span>` : '₹'+fmt(_dispP,1)) : '—';
-    const _dCell = _ld !== null ? `<span style="color:${_ld>=0?'#5eead4':'#fca5a5'};font-weight:600;">${_ld>=0?'+':''}${_ld.toFixed(2)}%</span>` : '<span style="color:var(--muted);">—</span>';
+    const _dCell = _ld !== null ? `<span style="color:${_ld>0?'#5eead4':(_ld<0?'#fca5a5':'#94a3b8')};font-weight:600;">${_ld>0?'+':''}${_ld.toFixed(2)}%</span>` : '<span style="color:var(--muted);">—</span>';
     return `<tr><td><strong class="${_isL?'sym-ldr':''}">${r.sym}</strong>${ldrTag(r.isLeader, r.score!==null)}<div style="font-size:.68rem;color:var(--muted);">${r.co.slice(0,24)}</div>${renderNotes(r.notes)}</td><td>${badge}</td><td class="reason-txt ${rcls}">${reason}</td><td class="num" style="color:var(--muted);">${r.rank||'—'}</td><td class="num"><strong class="${_isL?'sym-ldr':''}">${r.score!==null?fmt(r.score,1):'—'}</strong></td><td class="num">${_pCell}</td><td class="num">${_dCell}</td><td class="num">${fmtPct(r.v[I_REV],1)}</td><td class="num">${fmtPct(r.v[I_EPS],1)}</td><td class="num">${fmtPct(r.v[I_PX],1)}</td><td class="num">${fmtPct(r.v[I_ROE],1)}</td><td class="num">${r.v[I_PE]!==null?fmt(r.v[I_PE],1)+'x':'—'}</td><td class="num">${r.v[I_PEG]!==null?fmt(r.v[I_PEG],2)+'x':'—'}</td></tr>`;
   }).join('') : `<tr><td colspan="13" style="color:var(--muted);padding:10px;">No matching stocks.</td></tr>`;
 }
@@ -4947,7 +4948,7 @@ function _runPresetSnapshot(preset, gMode, ldrOn, eMode) {
   strategyPreset = preset;
   leaderBoostOn = ldrOn;
   exitMode = eMode;
-  cashYieldPct = 0;
+  cashYieldPct = 5;
   rules = JSON.parse(JSON.stringify(RULE_DEFS));
   if (preset === 'vq25') {
     const roeR = rules.find(x => x.key === 'roe'); if (roeR) { roeR.on = true; roeR.val = 15; }
@@ -5017,7 +5018,7 @@ function isAtDefaults() {
     && globalMode === 'core_plus_hyper'
     && exitMode === 'v53'
     && leaderBoostOn === false
-    && cashYieldPct === 0
+    && cashYieldPct === 5
     && !hasCustomRules()
     && !hasPinned;
 }
@@ -5032,7 +5033,7 @@ function resetToDefaults() {
   if (globalMode !== 'core_plus_hyper') setGlobalMode('core_plus_hyper');
   if (exitMode !== 'v53') setExitMode('v53');
   if (leaderBoostOn) toggleLeaderBoost();
-  if (cashYieldPct !== 0) setCashYield(0);
+  if (cashYieldPct !== 5) setCashYield(5);
   updateModePill();
   _syncLayerNavButtons();
   if (currentView === 'gallery') renderGallery();
@@ -5189,7 +5190,8 @@ function _updateDataHealthPill() {
     pill.textContent = `⚠ ${a.shocks.length} Price Shock${a.shocks.length === 1 ? '' : 's'} · Live`;
   } else {
     pill.classList.add('green');
-    pill.textContent = `✓ Data Clean · ${P.m.length}/${P.m.length} Live`;
+    const _patchedCnt = P.m.filter(x => Array.isArray(x.n) && x.n.length > 0).length;
+    pill.textContent = `✓ ${P.m.length}/${P.m.length} Mapped · ${_patchedCnt} Patched`;
     pill.title = a.outliers.length ? `0 errors, 0 price shocks (${a.outliers.length} normal high-valuation metric outliers listed inside)` : '0 errors, 0 price shocks';
   }
 }
@@ -5287,7 +5289,7 @@ function renderDataHealth() {
         <li><strong>Automated corporate-action log &amp; promoter pledging / dilution feed:</strong> Auto-tracks splits/demergers and adds governance red-flag screening.</li>
       </ul>
     </div>
-  `;
+  <div style="margin-top:8px;padding:7px 10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.22);border-radius:7px;font-size:.68rem;color:#cbd5e1;"><strong>Known Unadjusted Historical Corporate Actions (0 of 79 v5.4 trades affected):</strong> TMPV (Tata Motors CV demerger, Oct 2025: −39.7%), PATANJALI (NCLT restructuring, Jan 2020: −93.9%), and ABREL (Oct 2019 demerger: −53.4%). Scheduled for full price-series adjustment in the 2018–2020 Pre-COVID pass.</div>`;
 }
 
 function renderGallery() {
@@ -5344,7 +5346,7 @@ function renderGallery() {
           <div class="sk-box">
             <div class="sk-l">Trades / Tax</div>
             <div class="sk-v">${s.totalTrades}</div>
-            <div class="sk-s">₹${s.cumTax.toFixed(1)} tax · ${snap.avgCash.toFixed(0)}% cash</div>
+            <div class="sk-s">₹${s.cumTax.toFixed(1)} tax only (excl. ₹${s.cumCosts.toFixed(1)} fees) · ${snap.avgCash.toFixed(0)}% cash</div>
           </div>
         </div>
       </div>
@@ -5395,7 +5397,7 @@ function renderCombo16() {
     _combo16Cache = out;
   }
   const bm = _combo16Cache[0];
-  const _c16El = document.getElementById('combo16Panel'); if (_c16El && !_c16El.dataset.lblAdded) { _c16El.dataset.lblAdded='1'; const _h=_c16El.querySelector('h3,h4,.dh-title,.sec-head,.sec-title'); if(_h) _h.insertAdjacentHTML('beforeend',' <span style="font-size:.66rem;font-weight:600;color:#94a3b8;">· Default settings, 0% cash yield</span>'); }
+  const _c16El = document.getElementById('combo16Panel'); if (_c16El && !_c16El.dataset.lblAdded) { _c16El.dataset.lblAdded='1'; const _h=_c16El.querySelector('h3,h4,.dh-title,.sec-head,.sec-title'); if(_h) _h.insertAdjacentHTML('beforeend',' <span style="font-size:.66rem;font-weight:600;color:#94a3b8;">· Default settings, 5% cash yield</span>'); }
   const rows = _combo16Cache.map((r, i) => {
     const isCur = (r.m === globalMode && r.p === strategyPreset && r.l === leaderBoostOn && r.e === exitMode);
     const cls = isCur ? 'row-hl' : (i < 4 ? 'row-top' : '');
@@ -5594,7 +5596,7 @@ function _buildV14MatrixSVG(rows, coreCount) {
 function _buildV14FunnelSVG(rows, liveEv) {
   const s0 = rows.length;
   const s1Rows = rows.filter(r => r[I_P] !== null && r[I_P] > 0 && r[I_L] === 1);
-  const _rRev = R('rev'), _rEps = R('eps'), _rPx = R('px'), _rRoe = R('roe'), _rPeg = R('peg'), _rPe = R('pe');
+  const _rRev = R('rev'), _rEps = R('eps'), _rPx = R('px'), _rRoe = R('roe'), _rPeg = R('peg'), _rPe = R('peMax') || R('pe');
   const s2Rows = _rRev && _rRev.on ? s1Rows.filter(r => r[I_REV] !== null && r[I_REV] > _rRev.val) : s1Rows;
   const s3Rows = _rEps && _rEps.on ? s2Rows.filter(r => r[I_EPS] !== null && r[I_EPS] > _rEps.val) : s2Rows;
   const s4Rows = _rPx  && _rPx.on  ? s3Rows.filter(r => r[I_PX]  !== null && r[I_PX]  > _rPx.val)  : s3Rows;
@@ -6028,12 +6030,15 @@ function _fmtShortDate(iso) {
 }
 
 function _inferMarketStatus(d) {
-  if (d.marketStatus) return d.marketStatus;
   const ist = d.lastUpdatedIST || '';
   const match = ist.match(/(\d{1,2}):(\d{2})\s*IST/);
-  if (!match) return 'Official Close';
-  const hh = parseInt(match[1], 10), mm = parseInt(match[2], 10);
-  return (hh > 15 || (hh === 15 && mm >= 45)) ? 'Official Close' : 'Intraday';
+  if (match) {
+    const mins = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+    if (mins < 555) return 'Pre-Market'; // before 09:15 IST
+    if (mins < 945) return 'Intraday';   // 09:15 - 15:44 IST
+    return 'Official Close';             // 15:45 IST+
+  }
+  return d.marketStatus || 'Official Close';
 }
 
 function _buildLiveGrowthSvg(history, key, acct, bm, curVal, bmCur) {
@@ -6052,6 +6057,16 @@ function _buildLiveGrowthSvg(history, key, acct, bm, curVal, bmCur) {
       });
     }
   });
+  // Keep final chart point & legend synced identically with the live card values
+  if (isFinite(curVal) && isFinite(bmCur) && cap > 0 && bmBase > 0) {
+    const livePt = {
+      date: (pts.length > 1 ? pts[pts.length - 1].date : (acct.freezeDate || 'Latest')),
+      acctRet: (curVal - cap) / cap * 100,
+      bmRet: (bmCur - bmBase) / bmBase * 100
+    };
+    if (pts.length > 1) pts[pts.length - 1] = livePt;
+    else pts.push(livePt);
+  }
   const W = 720, H = 132, PL = 46, PR = 14, PT = 14, PB = 22;
   const pW = W - PL - PR, pH = H - PT - PB;
   const allR = pts.flatMap(p => [p.acctRet, p.bmRet]).concat([0]);
@@ -6066,7 +6081,7 @@ function _buildLiveGrowthSvg(history, key, acct, bm, curVal, bmCur) {
   const latestAcct = pts[pts.length - 1].acctRet;
   const latestBm = pts[pts.length - 1].bmRet;
   const lineCol = latestAcct >= 0 ? '#2dd4bf' : '#f87171';
-  const note = raw.length <= 1 ? `<span style="color:#94a3b8;font-size:.63rem;">Builds automatically each weekday after 4:25 PM IST</span>` : `<span style="color:#94a3b8;font-size:.63rem;">${raw.length} logged daily closes</span>`;
+  const note = raw.length < 5 ? `<span style="color:#94a3b8;font-size:.63rem;">Tracking since ${_fmtShortDate(acct.freezeDate)} · chart fills in each weekday after 4:25 PM IST</span>` : `<span style="color:#94a3b8;font-size:.63rem;">${raw.length} logged daily closes</span>`;
   return `<div style="margin-bottom:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.16);border-radius:8px;padding:8px 10px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
       <div style="font-size:.68rem;font-weight:700;color:#e2e8f0;">Cumulative Return vs. Nifty 500 (est. TRI)
@@ -6112,6 +6127,11 @@ function renderLiveTrack() {
     badge.style.color = '#fde68a';
     badge.style.borderColor = 'rgba(245,158,11,0.4)';
     badge.textContent = `⚠ Stale · ${shortDt} (${daysOld}d ago)`;
+  } else if (mStatus === 'Pre-Market') {
+    badge.style.background = 'rgba(148,163,184,0.16)';
+    badge.style.color = '#e2e8f0';
+    badge.style.borderColor = 'rgba(148,163,184,0.35)';
+    badge.textContent = `● Pre-Market · ${shortDt}${timeOnly ? ' · ' + timeOnly : ''}`;
   } else if (mStatus === 'Intraday') {
     badge.style.background = 'rgba(245,158,11,0.14)';
     badge.style.color = '#fde68a';
@@ -6222,6 +6242,7 @@ function exportLiveTrackCSV() {
       _liveFeed = j;
       renderLiveTrack();
       if (typeof renderLiveTable === 'function') renderLiveTable();
+      if (typeof renderLive === 'function') renderLive();
     })
     .catch(() => {});
 })();
